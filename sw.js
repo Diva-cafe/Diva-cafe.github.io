@@ -1,6 +1,6 @@
 /* Service worker: بيخلي اللعبة تشتغل أوفلاين وتتحدّث لوحدها.
    لما تعدّل أي ملف، غيّر رقم VERSION تحت عشان الناس تاخد النسخة الجديدة. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'diva-cafe-' + VERSION;
 const CORE = [
   './',
