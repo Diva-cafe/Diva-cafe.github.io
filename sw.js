@@ -1,6 +1,6 @@
 /* Service worker: بيخلي اللعبة تشتغل أوفلاين وتتحدّث لوحدها.
    لما تعدّل أي ملف، غيّر رقم VERSION تحت عشان الناس تاخد النسخة الجديدة. */
-const VERSION = 'v6';
+const VERSION = 'v7';
 const CACHE = 'diva-cafe-' + VERSION;
 const CORE = [
   './',
@@ -21,7 +21,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('diva-cafe-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
