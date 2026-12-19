@@ -1,7 +1,7 @@
 {
   "name": "كافيه Diva",
   "short_name": "كافيه Diva",
-  "description": "لعبة ويترة في كافيه Diva: وصّلي المشروبات للطرابيزات قبل ما الزباين يزهقوا.",
+  "description": "لعبة إدارة كافيه Diva: أدر العمال، اجمع البقشيش، وطوّر الكافيه.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./index.html",

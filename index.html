@@ -119,6 +119,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--apron);text-align:cen
 <div id="hud">
   <div class="cell"><small>الوقت</small><b id="time">90</b></div>
   <div class="cell"><small>النقط</small><b id="score">0</b></div>
+  <div class="cell"><small>الكومبو</small><b id="combo">0</b></div>
   <div class="cell"><small>البقشيش</small><b id="tips">0</b></div>
   <div class="cell"><small>القلوب</small><span id="hearts">♥♥♥</span></div>
 </div>
@@ -310,29 +311,60 @@ var UPS=[
 var SAVE_KEY='diva-save-v2',OLD_KEY='diva-save-v1';
 function defSave(){return {coins:300,tables:3,drinks:[0,1],baristas:0,waiters:0,shHelper:0,decor:[],up:{speed:0,tray:0,patience:0,tips:0,time:0,hspeed:0,energy:0,bar:0},best:0,shifts:0}}
 var save=defSave();
+function boundedInt(v,fallback,min,max){
+  if(typeof v!=='number'||!isFinite(v))return fallback;
+  return Math.max(min,Math.min(max,Math.floor(v)));
+}
 function readInto(s,o){
-  ['coins','tables','baristas','waiters','shHelper','best','shifts'].forEach(function(k){if(typeof o[k]==='number'&&isFinite(o[k]))s[k]=o[k]});
-  if(Array.isArray(o.drinks)){var d=o.drinks.filter(function(x){return typeof x==='number'&&x>=0&&x<DRINKS.length});if(d.indexOf(0)<0)d.push(0);if(d.indexOf(1)<0)d.push(1);s.drinks=d.filter(function(x,i,a){return a.indexOf(x)===i}).sort(function(a,b){return a-b})}
+  if(!o||typeof o!=='object')return;
+  ['coins','tables','baristas','waiters','shHelper','best','shifts'].forEach(function(k){
+    if(typeof o[k]==='number'&&isFinite(o[k]))s[k]=o[k];
+  });
+  if(Array.isArray(o.drinks)){
+    var d=o.drinks.filter(function(x){return typeof x==='number'&&isFinite(x)&&x>=0&&x<DRINKS.length});
+    if(d.indexOf(0)<0)d.push(0);if(d.indexOf(1)<0)d.push(1);
+    s.drinks=d.filter(function(x,i,a){return a.indexOf(x)===i}).sort(function(a,b){return a-b});
+  }
   if(Array.isArray(o.decor))s.decor=o.decor.filter(function(id,i,a){return a.indexOf(id)===i&&DECOR.some(function(d){return d.id===id})});
-  if(o.up)for(var k in s.up)if(typeof o.up[k]==='number')s.up[k]=o.up[k];
+  if(o.up&&typeof o.up==='object'){
+    var limits={speed:3,tray:2,patience:3,tips:3,time:2,hspeed:2,energy:3,bar:3};
+    Object.keys(limits).forEach(function(k){s.up[k]=boundedInt(o.up[k],s.up[k],0,limits[k])});
+  }
 }
 function loadSave(){
-  var s=defSave();
+  var s=defSave(),migrated=false;
   try{
     var raw=localStorage.getItem(SAVE_KEY);
-    if(raw){var o=JSON.parse(raw);if(o&&typeof o==='object')readInto(s,o)}
-    else{
+    if(raw){
+      var o=JSON.parse(raw);
+      if(o&&typeof o==='object')readInto(s,o);
+    }else{
       var old=localStorage.getItem(OLD_KEY);
       if(old){
         var p=JSON.parse(old);
-        if(p&&typeof p==='object'){readInto(s,p);s.waiters=(typeof p.helpers==='number')?p.helpers:0;s.baristas=0;s.coins=(s.coins||0)+150}
+        if(p&&typeof p==='object'){
+          readInto(s,p);
+          s.waiters=boundedInt(p.helpers,0,0,3);
+          s.baristas=0;
+          s.coins=Math.max(0,s.coins)+150;
+          migrated=true;
+        }
       }
     }
+    /* Preserve the best score from the original pre-v1 game. */
+    var legacyBest=boundedInt(Number(localStorage.getItem('waitress-best')),0,0,999999999);
+    if(legacyBest>s.best){s.best=legacyBest;migrated=true}
   }catch(e){}
-  s.tables=Math.max(3,Math.min(10,s.tables));
-  s.baristas=Math.max(0,Math.min(2,s.baristas));
-  s.waiters=Math.max(0,Math.min(3,s.waiters));
-  s.shHelper=s.shHelper>0?1:0;
+  s.coins=boundedInt(s.coins,300,0,999999999);
+  s.tables=boundedInt(s.tables,3,3,10);
+  s.baristas=boundedInt(s.baristas,0,0,2);
+  s.waiters=boundedInt(s.waiters,0,0,3);
+  s.shHelper=boundedInt(s.shHelper,0,0,1);
+  s.best=boundedInt(s.best,0,0,999999999);
+  s.shifts=boundedInt(s.shifts,0,0,999999999);
+  if(migrated){
+    try{localStorage.setItem(SAVE_KEY,JSON.stringify(s))}catch(e){}
+  }
   return s;
 }
 function hasDecor(id){return save.decor.indexOf(id)>-1}
@@ -392,7 +424,9 @@ var PAL_W=[
 ];
 var PAL_S={top:'#e9dcc3',apron:'#5a3520',pocket:'#7a4a2b',hair:'#2a1a12',skin:'#c99068',collar:'#e9dcc3',female:false,logo:false,pants:'#2b1d17',fez:true,mustache:true};
 
-var G={state:'menu',time:90,score:0,tips:0,served:0,lives:3,carry:[],px:240,py:200,face:1,walk:0,moving:false,floaters:[],elapsed:0,spawnAcc:0,shake:0};
+var G={state:'menu',time:90,score:0,tips:0,served:0,lives:3,carry:[],px:240,py:200,face:1,walk:0,moving:false,floaters:[],elapsed:0,spawnAcc:0,shake:0,streak:0,bestStreak:0};
+var CUSTOMER_TYPES=[{id:'regular',name:'زبون عادي',pat:1,reward:1,color:'#6b7280',chance:0.48},{id:'vip',name:'زبون VIP',pat:1.18,reward:1.8,color:'#c18b18',chance:0.16},{id:'rushed',name:'مستعجل',pat:0.8,reward:1.35,color:'#d65a45',chance:0.20},{id:'patient',name:'صبور',pat:1.55,reward:0.9,color:'#399b79',chance:0.16}];
+function chooseCustomer(){var r=Math.random(),a=0;for(var i=0;i<CUSTOMER_TYPES.length;i++){a+=CUSTOMER_TYPES[i].chance;if(r<=a)return CUSTOMER_TYPES[i]}return CUSTOMER_TYPES[0]}
 var STAFF=[];
 function mkStaff(role,k,pal,hx,hy){
   return {role:role,id:k,x:hx,y:hy,home:[hx,hy],face:1,walk:0,moving:false,tray:[],en:100,ex:false,boost:0,cd:0,ph:'idle',route:null,target:null,its:[],item:null,prog:0,pal:pal,sc:role==='bar'?0.68:0.78,lane:hx};
@@ -583,7 +617,7 @@ function start(){
   P=params();
   buildStations();setupStaff();
   stopVoice();G.state='play';setPlayUI(true);G.time=P.time;G.score=0;G.tips=0;G.served=0;G.lives=3;
-  G.px=240;G.py=200;G.elapsed=0;G.spawnAcc=1.2;
+  G.px=240;G.py=200;G.elapsed=0;G.spawnAcc=1.2;G.streak=0;G.bestStreak=0;
   resetWorld();
   TABLES.forEach(function(t){t.wait=0.5+Math.random()*3});
   show(null);
@@ -597,7 +631,7 @@ function finish(reason){
   persist();
   $('endTitle').textContent=reason==='lives'?'الزباين زهقوا':'خلص الشيفت';
   $('endScore').textContent=G.score;
-  $('endServed').textContent=G.served;
+  $('endServed').textContent=G.served; if($('endTitle'))$('endTitle').textContent=reason==='lives'?'الزبائن زهقوا!':'انتهى الشيفت';
   $('endTips').textContent=G.tips;
   $('endBest').textContent=save.best;
   $('endAdded').textContent=added;
@@ -698,7 +732,7 @@ $('resetBtn').addEventListener('click',function(){
 function hud(){
   $('time').textContent=Math.max(0,Math.ceil(G.time));
   $('time').className=(G.state==='play'&&G.time<=15)?'low':'';
-  $('score').textContent=G.score;
+  $('score').textContent=G.score; if($('combo'))$('combo').textContent=G.streak+(G.streak>=5?' ×2':G.streak>=3?' ×1.5':'');
   $('tips').textContent=G.tips;
   var h='';for(var i=0;i<3;i++)h+=i<G.lives?'♥':'♡';
   $('hearts').textContent=h;
@@ -798,7 +832,8 @@ function seat(t){
   if(G.elapsed>60&&Math.random()<0.15)n=3;
   var list=[];for(var i=0;i<n;i++)list.push(pickDrink());
   t.pending=list;
-  t.patMax=(Math.max(22,38-G.elapsed*0.1)+(n-1)*6)*P.patMul;
+  t.customer=chooseCustomer();
+  t.patMax=(Math.max(22,38-G.elapsed*0.1)+(n-1)*6)*P.patMul*t.customer.pat;
   t.pat=t.patMax;
   t.calls=[0.4,t.patMax*0.5,t.patMax*0.78];
   t.state='arriving';t.t=0;t.items=[];
@@ -822,10 +857,12 @@ function serveItems(t,its){
   if(!n)return;
   if(!pendingItems(t).length){
     var frac=t.pat/t.patMax;
-    var tip=Math.max(2,Math.round((frac*14+5*(t.shCount||0))*P.tipMul));
+    G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak);
+    var combo=G.streak>=5?2:G.streak>=3?1.5:1;
+    var tip=Math.max(2,Math.round((frac*14+5*(t.shCount||0))*P.tipMul*t.customer.reward*combo));
     G.tips+=tip;G.score+=tip;G.served++;
     t.state='happy';t.t=0;
-    floater(t.x,t.y-100,'+'+(10*n+tip),'#2fbf8a');
+    floater(t.x,t.y-100,'+'+(10*n+tip)+(G.streak>=3?'  COMBO x'+combo:''),'#2fbf8a');
     beep(1040,.12,'triangle',.05);
   }else floater(t.x,t.y-100,'+'+(10*n),'#2fbf8a');
 }
@@ -1071,7 +1108,7 @@ function update(dt){
     if(t.state==='wait'){
       t.pat-=dt;
       if(t.pat<=0){
-        t.state='angry';t.t=0;killItems(t);G.lives--;G.shake=0.3;
+        t.state='angry';t.t=0;killItems(t);G.lives--;G.streak=0;G.shake=0.3;
         floater(t.x,t.y-100,'زهق!','#d7263d');beep(180,.25,'sawtooth',.05);
         hud();
         if(G.lives<=0){finish('lives');return}
@@ -1383,6 +1420,12 @@ function drawTable(t){
   ctx.fillStyle='#d4a72c';rr(t.x+15,t.y-8,9,7,2);ctx.fill();
   ctx.fillStyle='rgba(28,20,18,.55)';ctx.font='900 10px Cairo, sans-serif';ctx.textAlign='center';ctx.fillText(String(t.idx+1),t.x+1,t.y+14);
   /* المشروبات اللي اتسلمت */
+  if(seated&&t.customer){
+    ctx.save();ctx.font='900 10px Cairo, sans-serif';ctx.textAlign='center';
+    var tw=ctx.measureText(t.customer.name).width+16;
+    ctx.fillStyle=t.customer.color;rr(t.x-tw/2,t.y+34,tw,16,8);ctx.fill();
+    ctx.fillStyle='#fff';ctx.fillText(t.customer.name,t.x,t.y+45.5);ctx.restore();
+  }
   var dn=t.items.filter(function(i){return i.st==='done'});
   dn.forEach(function(i,k){cup(t.x-8+k*15,t.y+3,i.d,0.55)});
   if(t.state==='happy'&&!dn.length)cup(t.x,t.y+2,0,0.8);
