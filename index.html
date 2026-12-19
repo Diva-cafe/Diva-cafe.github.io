@@ -7,8 +7,8 @@
 <meta name="description" content="لعبة إدارة كافيه Diva: أدر العمال، اجمع البقشيش، وطوّر الكافيه.">
 <meta name="theme-color" content="#1c1412">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="كافيه Diva">
@@ -78,8 +78,8 @@ details summary{cursor:pointer;font-weight:700;color:var(--apron);text-align:cen
 .sthead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:0 4px}
 .sthead h1{font-size:32px;margin:0}
 .sthead .bank{font-size:19px}
-.tabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
-.tab{flex:1 1 28%;min-width:0;padding:8px 1px;font-size:12.5px;line-height:1.2;overflow-wrap:anywhere;border-radius:10px;background:#e4d6c0;color:var(--ink)}
+.tabs{display:flex;gap:5px;margin-bottom:8px}
+.tab{flex:1;min-width:0;padding:8px 1px;font-size:12.5px;line-height:1.2;overflow-wrap:anywhere;border-radius:10px;background:#e4d6c0;color:var(--ink)}
 .tab.on{background:var(--ink);color:var(--gold)}
 #storeList{overflow:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;padding:2px}
 .item{display:flex;align-items:center;gap:10px;background:#fff8ec;border:1.5px solid #e2d2b6;border-radius:12px;padding:10px}
@@ -119,12 +119,10 @@ details summary{cursor:pointer;font-weight:700;color:var(--apron);text-align:cen
 <div id="hud">
   <div class="cell"><small>الوقت</small><b id="time">90</b></div>
   <div class="cell"><small>النقط</small><b id="score">0</b></div>
-  <div class="cell"><small>الكومبو</small><b id="combo">0</b></div>
   <div class="cell"><small>البقشيش</small><b id="tips">0</b></div>
   <div class="cell"><small>القلوب</small><span id="hearts">♥♥♥</span></div>
 </div>
 
-<div id="mission" style="width:100%;max-width:480px;text-align:center;font-size:12px;color:#f0d7ae;min-height:18px">تقدّمك محفوظ — طوّر الكافيه خطوة بخطوة</div>
 <div id="wrap">
   <canvas id="cv" width="480" height="760" aria-label="لعبة إدارة الكافيه"></canvas>
 
@@ -188,7 +186,6 @@ details summary{cursor:pointer;font-weight:700;color:var(--apron);text-align:cen
       <div class="tabs" id="tabs">
         <button type="button" class="tab on" data-tab="tables">طرابيزات</button>
         <button type="button" class="tab" data-tab="drinks">مشروبات</button>
-        <button type="button" class="tab" data-tab="stock">مخزون</button>
         <button type="button" class="tab" data-tab="staff">عمال</button>
         <button type="button" class="tab" data-tab="decor">زينة</button>
         <button type="button" class="tab" data-tab="up">تطوير</button>
@@ -209,7 +206,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--apron);text-align:cen
         <div><b id="endTips">0</b>بقشيش</div>
         <div><b id="endBest">0</b>أحسن نتيجة</div>
       </div>
-      <p id="endFinance" class="stats"></p><p id="endMission" class="stats"></p><p>صافي الشيفت <span class="bank" style="font-size:17px"><span class="coin"></span><span id="endAdded">0</span></span> · رصيدك <span class="bank" style="font-size:17px"><span class="coin"></span><span id="endBank">0</span></span></p>
+      <p>اتضاف للخزنة <span class="bank" style="font-size:17px"><span class="coin"></span><span id="endAdded">0</span></span> وبقى معاك <span class="bank" style="font-size:17px"><span class="coin"></span><span id="endBank">0</span></span></p>
       <div class="stack">
         <button id="againBtn" type="button">شيفت جديد</button>
         <button id="storeBtn2" type="button" class="alt">المتجر والتطوير</button>
@@ -310,8 +307,8 @@ var UPS=[
 ];
 
 /* ---------- save ---------- */
-var SAVE_KEY='diva-save-v4',OLD_KEY='diva-save-v3';
-function defSave(){return {coins:300,tables:3,drinks:[0,1],baristas:0,waiters:0,shHelper:0,decor:[],up:{speed:0,tray:0,patience:0,tips:0,time:0,hspeed:0,energy:0,bar:0},best:0,shifts:0,xp:0,level:1,reputation:0,stock:[36,36,20,16,16,14,12,0]}}
+var SAVE_KEY='diva-save-v2',OLD_KEY='diva-save-v1';
+function defSave(){return {coins:300,tables:3,drinks:[0,1],baristas:0,waiters:0,shHelper:0,decor:[],up:{speed:0,tray:0,patience:0,tips:0,time:0,hspeed:0,energy:0,bar:0},best:0,shifts:0}}
 var save=defSave();
 function boundedInt(v,fallback,min,max){
   if(typeof v!=='number'||!isFinite(v))return fallback;
@@ -319,7 +316,7 @@ function boundedInt(v,fallback,min,max){
 }
 function readInto(s,o){
   if(!o||typeof o!=='object')return;
-  ['coins','tables','baristas','waiters','shHelper','best','shifts','xp','level','reputation'].forEach(function(k){
+  ['coins','tables','baristas','waiters','shHelper','best','shifts'].forEach(function(k){
     if(typeof o[k]==='number'&&isFinite(o[k]))s[k]=o[k];
   });
   if(Array.isArray(o.drinks)){
@@ -327,8 +324,6 @@ function readInto(s,o){
     if(d.indexOf(0)<0)d.push(0);if(d.indexOf(1)<0)d.push(1);
     s.drinks=d.filter(function(x,i,a){return a.indexOf(x)===i}).sort(function(a,b){return a-b});
   }
-  if(Array.isArray(o.stock))s.stock=o.stock.slice(0,DRINKS.length).map(function(v){return Math.max(0,Math.min(999,Math.floor(Number(v)||0)))});
-  while(s.stock.length<DRINKS.length)s.stock.push(0);
   if(Array.isArray(o.decor))s.decor=o.decor.filter(function(id,i,a){return a.indexOf(id)===i&&DECOR.some(function(d){return d.id===id})});
   if(o.up&&typeof o.up==='object'){
     var limits={speed:3,tray:2,patience:3,tips:3,time:2,hspeed:2,energy:3,bar:3};
@@ -343,15 +338,19 @@ function loadSave(){
       var o=JSON.parse(raw);
       if(o&&typeof o==='object')readInto(s,o);
     }else{
-      var old=localStorage.getItem(OLD_KEY)||localStorage.getItem('diva-save-v2')||localStorage.getItem('diva-save-v1');
+      var old=localStorage.getItem(OLD_KEY);
       if(old){
         var p=JSON.parse(old);
         if(p&&typeof p==='object'){
-          readInto(s,p);migrated=true;
-          if(typeof p.baristas!=='number'){s.waiters=boundedInt(p.helpers,0,0,3);s.baristas=0;s.coins=Math.max(0,s.coins)+150}
+          readInto(s,p);
+          s.waiters=boundedInt(p.helpers,0,0,3);
+          s.baristas=0;
+          s.coins=Math.max(0,s.coins)+150;
+          migrated=true;
         }
       }
     }
+    /* Preserve the best score from the original pre-v1 game. */
     var legacyBest=boundedInt(Number(localStorage.getItem('waitress-best')),0,0,999999999);
     if(legacyBest>s.best){s.best=legacyBest;migrated=true}
   }catch(e){}
@@ -362,10 +361,9 @@ function loadSave(){
   s.shHelper=boundedInt(s.shHelper,0,0,1);
   s.best=boundedInt(s.best,0,0,999999999);
   s.shifts=boundedInt(s.shifts,0,0,999999999);
-  s.xp=boundedInt(s.xp,0,0,999999999);
-  s.level=boundedInt(s.level,1,1,999);
-  s.reputation=boundedInt(s.reputation,0,0,999999999);
-  if(migrated){try{localStorage.setItem(SAVE_KEY,JSON.stringify(s))}catch(e){}}
+  if(migrated){
+    try{localStorage.setItem(SAVE_KEY,JSON.stringify(s))}catch(e){}
+  }
   return s;
 }
 function hasDecor(id){return save.decor.indexOf(id)>-1}
@@ -425,16 +423,7 @@ var PAL_W=[
 ];
 var PAL_S={top:'#e9dcc3',apron:'#5a3520',pocket:'#7a4a2b',hair:'#2a1a12',skin:'#c99068',collar:'#e9dcc3',female:false,logo:false,pants:'#2b1d17',fez:true,mustache:true};
 
-var G={state:'menu',time:90,score:0,tips:0,served:0,lives:3,carry:[],px:240,py:200,face:1,walk:0,moving:false,floaters:[],elapsed:0,spawnAcc:0,shake:0,streak:0,bestStreak:0,mission:null,missionDone:false,missionReward:0,servedRevenue:0,ingredientCost:0,manualPrep:null};
-var CUSTOMER_TYPES=[
- {id:'regular',name:'زبون عادي',pat:1,reward:1,color:'#6b7280',chance:0.40,likes:[0,1,2,3]},
- {id:'vip',name:'زبون VIP',pat:1.18,reward:1.8,color:'#c18b18',chance:0.14,likes:[3,4,6]},
- {id:'rushed',name:'مستعجل',pat:0.8,reward:1.35,color:'#d65a45',chance:0.17,likes:[0,1,2]},
- {id:'patient',name:'زبون صبور',pat:1.55,reward:0.9,color:'#399b79',chance:0.13,likes:[1,4,5]},
- {id:'family',name:'عيلة',pat:1.02,reward:1.25,color:'#4778a8',chance:0.10,likes:[1,2,3,6]},
- {id:'critic',name:'ناقد طعام',pat:0.86,reward:2.05,color:'#8b5ca8',chance:0.06,likes:[0,4,5,6]}
-];
-function chooseCustomer(){var r=Math.random(),a=0;for(var i=0;i<CUSTOMER_TYPES.length;i++){a+=CUSTOMER_TYPES[i].chance;if(r<=a)return CUSTOMER_TYPES[i]}return CUSTOMER_TYPES[0]}
+var G={state:'menu',time:90,score:0,tips:0,served:0,lives:3,carry:[],px:240,py:200,face:1,walk:0,moving:false,floaters:[],elapsed:0,spawnAcc:0,shake:0};
 var STAFF=[];
 function mkStaff(role,k,pal,hx,hy){
   return {role:role,id:k,x:hx,y:hy,home:[hx,hy],face:1,walk:0,moving:false,tray:[],en:100,ex:false,boost:0,cd:0,ph:'idle',route:null,target:null,its:[],item:null,prog:0,pal:pal,sc:role==='bar'?0.68:0.78,lane:hx};
@@ -503,54 +492,20 @@ function serveTable(t){
   serveItems(t,its);
   G.carry=G.carry.filter(function(it){return its.indexOf(it)<0});
 }
-function nearPrepStation(){
-  var best=null,bd=1e9;
-  STATIONS.forEach(function(st){var d=Math.hypot(G.px-st.x,G.py-150);if(d<bd){bd=d;best=st}});
-  return bd<48?best:null;
-}
-function beginManualPrep(){
-  if(G.manualPrep)return;
-  var st=nearPrepStation(),slot=freeSlot();
-  if(!st||slot<0){floater(G.px,G.py-105,slot<0?'الرف مليان':'قرّب من محطة التحضير','#d65a45');return}
-  var c=pickCand(function(it){return it.st==='q'&&it.d===st.d&&!DRINKS[it.d].shisha});
-  if(!c){floater(G.px,G.py-105,'مفيش طلب جاهز للتحضير هنا','#7a4a2b');return}
-  var item=c.its[0];item.st='mp';item.slot=slot;SLOTS[slot]=item;
-  G.manualPrep={item:item,step:0,station:st};
-  floater(G.px,G.py-105,'بدأ التحضير اليدوي','#e7bd78');
-}
-function cancelManualPrep(){
-  var m=G.manualPrep;if(!m)return;
-  if(m.item.slot>-1&&SLOTS[m.item.slot]===m.item)SLOTS[m.item.slot]=null;
-  G.manualPrep=null;floater(G.px,G.py-105,'الطلب اتلغى','#d65a45');
-}
-function advanceManualPrep(){
-  var m=G.manualPrep;if(!m)return;
-  if(m.item.st==='dead'){cancelManualPrep();return}
-  m.step++;
-  if(m.step<3){floater(G.px,G.py-105,['','إضافة المكونات ✓','ضبط الحرارة ✓'][m.step],'#e7bd78');beep(620+m.step*100,.07,'sine',.04);return}
-  var it=m.item;it.st='rd';it.quality=2;it.t0=0;SLOTS[it.slot]=it;
-  if(it.t)it.t.qualityBonus=true;
-  G.manualPrep=null;
-  floater(G.px,G.py-105,'تحضير ممتاز! جاهز للتقديم','#2fbf8a');beep(1040,.12,'triangle',.05);
-}
 function actionCtx(){
   var AT=act(),i,t;
   for(i=0;i<AT.length;i++){t=AT[i];if(t.state==='wait'&&nearTable(t)&&carryFor(t).length)return {type:'serve',t:t}}
   var s=staffNear(78);
   if(s)return {type:'motivate',s:s};
-  if(G.manualPrep)return {type:'prepStep'};
   var sl=nearestSlotItem();
   if(sl>-1)return G.carry.length>=CARRY_CAP?{type:'full'}:{type:'take',i:sl};
-  var st=nearPrepStation();if(st&&freeSlot()>-1){var q=pickCand(function(it){return it.st==='q'&&it.d===st.d&&!DRINKS[it.d].shisha});if(q)return {type:'prepStart',station:st}}
   return {type:'none'};
 }
 function doAction(){
   if(G.state!=='play')return;
   ensureAudio();
   var a=actionCtx();
-  if(a.type==='prepStep')advanceManualPrep();
-  else if(a.type==='prepStart')beginManualPrep();
-  else if(a.type==='serve')serveTable(a.t);
+  if(a.type==='serve')serveTable(a.t);
   else if(a.type==='motivate')motivate(a.s);
   else if(a.type==='take')takeSlot(a.i);
   else if(a.type==='full')floater(G.px,G.py-110,'إيدك مليانة','#d7263d');
@@ -583,13 +538,6 @@ cv.addEventListener('pointerdown',function(e){
       if(i>=0&&i<SLOTN&&Math.abs(p.x-slotX(i))<32){
         if(nearSlot(i)){takeSlot(i);ptr=null}else ptr={x:slotX(i),y:165};
       }
-    }
-    if(!hit&&p.y>20&&p.y<=104){
-      STATIONS.forEach(function(st){
-        if(hit||Math.abs(p.x-st.x)>st.w/2)return;
-        hit=true;
-        if(nearPrepStation()===st){doAction();ptr=null}else ptr={x:st.x,y:150};
-      });
     }
     act().forEach(function(t){
       if(!hit&&Math.abs(p.x-t.x)<52&&p.y>t.y-70&&p.y<t.y+40){if(nearTable(t)){serveTable(t);ptr=null}}
@@ -635,14 +583,14 @@ function show(which){
 }
 function refreshHome(){
   $('bankHome').textContent=save.coins;
-  $('homeStats').textContent='المستوى '+save.level+' · السمعة '+save.reputation+' · طرابيزات '+save.tables+'/10 · مشروبات '+save.drinks.length+'/'+DRINKS.length+' · عمال '+staffCount()+' · الشيفتات '+save.shifts;
+  $('homeStats').textContent='طرابيزات '+save.tables+'/10  ·  مشروبات '+save.drinks.length+'/'+DRINKS.length+'  ·  عمال '+staffCount()+'  ·  أحسن نتيجة '+save.best;
   P=params();
   G.time=P.time;
   hud();
 }
 function resetWorld(){
   WALKERS=[];SLOTS=[];for(var i=0;i<SLOTN;i++)SLOTS.push(null);
-  G.carry=[];G.floaters=[];G.manualPrep=null;
+  G.carry=[];G.floaters=[];
   TABLES.forEach(function(t){t.state='empty';t.items=[];t.look=null});
 }
 function goHome(){
@@ -662,19 +610,11 @@ function start(){
     $('storeNote').textContent='لازم تشتري باريستا الأول عشان يجهّز المشروبات في البار.';
     show('storeOv');return;
   }
-  var anyStock=save.drinks.some(function(d){return save.stock[d]>0&&(!DRINKS[d].shisha||save.shHelper>0)});
-  if(!anyStock){
-    if(save.coins<30){save.stock[0]=(save.stock[0]||0)+10;save.stock[1]=(save.stock[1]||0)+10;persist()}
-    else{curTab='stock';renderStore();$('storeNote').textContent='المخزون خلص. اشتري خامات الأول.';show('storeOv');return}
-  }
   ensureAudio();
   P=params();
   buildStations();setupStaff();
   stopVoice();G.state='play';setPlayUI(true);G.time=P.time;G.score=0;G.tips=0;G.served=0;G.lives=3;
-  G.px=240;G.py=200;G.elapsed=0;G.spawnAcc=1.2;G.streak=0;G.bestStreak=0;
-  G.missionDone=false;G.missionReward=0;G.servedRevenue=0;G.ingredientCost=0;G.manualPrep=null;
-  var missions=[{id:'serve',title:'خدمة 5 زبائن',target:5},{id:'combo',title:'وصل كومبو إلى 3',target:3},{id:'clean',title:'أنه الشيفت بدون خسارة قلوب',target:3}];
-  G.mission=missions[Math.floor(Math.random()*missions.length)];
+  G.px=240;G.py=200;G.elapsed=0;G.spawnAcc=1.2;
   resetWorld();
   TABLES.forEach(function(t){t.wait=0.5+Math.random()*3});
   show(null);
@@ -682,25 +622,17 @@ function start(){
 }
 function finish(reason){
   G.state='over';stopVoice();setPlayUI(false);
-  if(G.mission&&G.mission.id==='clean'&&G.lives===3&&!G.missionDone){G.missionDone=true;G.missionReward=45+save.level*8;}
-  var gross=G.servedRevenue+G.tips+(G.missionDone?G.missionReward:0);
-  var ingredientCost=G.ingredientCost;
-  var wages=save.baristas*7+save.waiters*6+save.shHelper*8;
-  var rent=18+save.tables*3;
-  var expenses=wages+rent;
-  var net=gross-expenses;
-  save.coins=Math.max(0,save.coins+net);save.shifts++;
+  var added=G.tips;
+  save.coins+=added;save.shifts++;
   if(G.score>save.best)save.best=G.score;
   persist();
   $('endTitle').textContent=reason==='lives'?'الزباين زهقوا':'خلص الشيفت';
   $('endScore').textContent=G.score;
-  $('endServed').textContent=G.served; if($('endTitle'))$('endTitle').textContent=reason==='lives'?'الزبائن زهقوا!':'انتهى الشيفت';
+  $('endServed').textContent=G.served;
   $('endTips').textContent=G.tips;
   $('endBest').textContent=save.best;
-  $('endAdded').textContent=net;
+  $('endAdded').textContent=added;
   $('endBank').textContent=save.coins;
-  if($('endFinance'))$('endFinance').textContent='إيراد الخدمة والبقشيش '+gross+' − الرواتب '+wages+' − الإيجار '+rent+' = صافي '+net+' (الخامات بتتحاسب من تبويب المخزون)';
-  if($('endMission'))$('endMission').textContent=G.mission?(G.mission.title+' · '+(G.missionDone?'مكتمل ومكافأته '+G.missionReward:'لم يكتمل')):'';
   show('endOv');
   beep(300,.4,'triangle');
 }
@@ -769,9 +701,7 @@ function refreshAct(){
   lastAct=key;
   $('act').className='act-'+a.type;
   var A='قرّب',B='من عامل أو البار';
-  if(a.type==='prepStep'){A='كمّل';B='خطوة '+(G.manualPrep.step+1)+'/3'}
-  else if(a.type==='prepStart'){A='حضّر';B='طلب يدوي'}
-  else if(a.type==='serve'){A='سلّم';B='للطرابيزة'}
+  if(a.type==='serve'){A='سلّم';B='للطرابيزة'}
   else if(a.type==='motivate'){A='حفّز';B=STAFFNAME(a.s)}
   else if(a.type==='take'){A='خد';B=DRINKS[SLOTS[a.i].d].n}
   else if(a.type==='full'){A='إيدك';B='مليانة'}
@@ -797,10 +727,9 @@ $('resetBtn').addEventListener('click',function(){
   save=defSave();persist();goHome();
 });
 function hud(){
-  if($('mission'))$('mission').textContent=G.manualPrep?'التحضير اليدوي: '+['خلط المكونات','ضبط الحرارة','إنهاء وتقديم'][G.manualPrep.step]+' · اضغط زر الفعل (أو المحطة) لإكمال الخطوات':(G.state==='play'&&G.mission?'الهدف: '+G.mission.title+(G.missionDone?' ✓':''):'تقدّمك محفوظ — طوّر الكافيه خطوة بخطوة');
   $('time').textContent=Math.max(0,Math.ceil(G.time));
   $('time').className=(G.state==='play'&&G.time<=15)?'low':'';
-  $('score').textContent=G.score; if($('combo'))$('combo').textContent=G.streak+(G.streak>=7?' ×2.25':G.streak>=5?' ×1.8':G.streak>=3?' ×1.4':'');
+  $('score').textContent=G.score;
   $('tips').textContent=G.tips;
   var h='';for(var i=0;i<3;i++)h+=i<G.lives?'♥':'♡';
   $('hearts').textContent=h;
@@ -834,15 +763,9 @@ function storeItems(){
     })(n)}
   }else if(curTab==='drinks'){
     for(d=2;d<DRINKS.length;d++){(function(d){
-      var repNeed=[0,0,0,12,24,40,60,90][d];
-      out.push({title:DRINKS[d].full,desc:DRINKS[d].shisha?'ركن شيشة جديد. بقشيش أعلى في كل طلب شيشة (+٥)، ولازم تشتري لها الأسطى حسين عشان يجهّزها.':'بتتضاف للبار والباريستا هيجهّزها والزباين هيطلبوها.',price:DRINK_PRICE[d],owned:save.drinks.indexOf(d)>-1,lock:save.reputation<repNeed?'تحتاج سمعة '+repNeed+' (سمعتك '+save.reputation+')':'',
-        onBuy:function(){save.drinks.push(d);save.drinks.sort(function(a,b){return a-b});save.stock[d]=Math.max(save.stock[d]||0,6)}});
+      out.push({title:DRINKS[d].full,desc:DRINKS[d].shisha?'ركن شيشة جديد. بقشيش أعلى في كل طلب شيشة (+٥)، ولازم تشتري لها الأسطى حسين عشان يجهّزها.':'بتتضاف للبار والباريستا هيجهّزها والزباين هيطلبوها.',price:DRINK_PRICE[d],owned:save.drinks.indexOf(d)>-1,lock:'',
+        onBuy:function(){save.drinks.push(d);save.drinks.sort(function(a,b){return a-b})}});
     })(d)}
-  }else if(curTab==='stock'){
-    save.drinks.forEach(function(d){
-      var qty=save.stock[d]||0,unitCost=[3,2,4,5,4,4,5,8][d];
-      out.push({title:DRINKS[d].full+' · المتاح '+qty,desc:'شراء 10 حصص خامات. كل طلب يستهلك حصة، حتى لو الزبون زهق. الخامات بتتحاسب هنا بس.',price:unitCost*10,owned:false,lock:'',onBuy:function(){save.stock[d]=(save.stock[d]||0)+10}});
-    });
   }else if(curTab==='staff'){
     for(h=0;h<BAR_DEF.length;h++){(function(h){
       out.push({title:'باريستا: '+BAR_DEF[h].name,desc:'بيجهّز المشروبات في البار ويحطها على الرف. بيتعب، وانت بتحفّزه.',price:BAR_DEF[h].price,
@@ -894,30 +817,22 @@ function renderStore(){
 }
 
 /* ---------- gameplay ---------- */
-function pickDrink(customer){
-  var ids=save.drinks.filter(function(d){return save.stock[d]>0&&(!DRINKS[d].shisha||(save.shHelper>0))});
-  if(!ids.length)return -1;
-  var liked=customer&&customer.likes?ids.filter(function(d){return customer.likes.indexOf(d)>-1}):[];
-  var pool=liked.length&&Math.random()<0.68?liked:ids;
-  var d=pool[Math.floor(Math.random()*pool.length)];
-  save.stock[d]=Math.max(0,save.stock[d]-1);
-  G.ingredientCost+=([3,2,4,5,4,4,5,8][d]||3);
+function pickDrink(){
+  var ids=save.drinks.filter(function(d){return !DRINKS[d].shisha||(save.shHelper>0)});
+  var d=ids[Math.floor(Math.random()*ids.length)];
+  if(DRINKS[d].shisha&&Math.random()<0.4)d=ids[Math.floor(Math.random()*ids.length)];
   return d;
 }
 function seat(t){
-  t.customer=chooseCustomer();
   var n=1;
-  if(t.customer.id==='family')n=2+(Math.random()<0.22?1:0);
-  else if(G.elapsed>32&&Math.random()<0.22+0.025*(save.tables-3))n=2;
-  if(G.elapsed>65&&t.customer.id!=='rushed'&&Math.random()<0.10)n=Math.min(3,n+1);
-  var list=[];
-  for(var i=0;i<n;i++){var chosen=pickDrink(t.customer);if(chosen<0)break;list.push(chosen)}
-  if(!list.length){floater(240,210,'المخزون خلص!','#d65a45');return}
-  n=list.length;t.pending=list;
-  t.patMax=(Math.max(22,38-G.elapsed*0.1)+(n-1)*6)*P.patMul*t.customer.pat;
+  if(G.elapsed>30&&Math.random()<0.3+0.05*(save.tables-3))n=2;
+  if(G.elapsed>60&&Math.random()<0.15)n=3;
+  var list=[];for(var i=0;i<n;i++)list.push(pickDrink());
+  t.pending=list;
+  t.patMax=(Math.max(22,38-G.elapsed*0.1)+(n-1)*6)*P.patMul;
   t.pat=t.patMax;
   t.calls=[0.4,t.patMax*0.5,t.patMax*0.78];
-  t.qualityBonus=false;persist();t.state='arriving';t.t=0;t.items=[];
+  t.state='arriving';t.t=0;t.items=[];
   t.look={pitch:0.6+Math.random()*1.2,skin:SKIN[Math.floor(Math.random()*SKIN.length)],hair:HAIR[Math.floor(Math.random()*HAIR.length)],shirt:SHIRT[Math.floor(Math.random()*SHIRT.length)],hat:Math.random()<.25};
   spawnWalker(t.look,DOORX,H+14,inRoute(t),'in',t);
 }
@@ -938,17 +853,10 @@ function serveItems(t,its){
   if(!n)return;
   if(!pendingItems(t).length){
     var frac=t.pat/t.patMax;
-    G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak);
-    var combo=G.streak>=7?2.25:G.streak>=5?1.8:G.streak>=3?1.4:1;
-    var rating=Math.min(3,(frac>=0.68?3:frac>=0.34?2:1)+(t.qualityBonus?1:0));
-    var tip=Math.max(2,Math.round((frac*14+5*(t.shCount||0))*P.tipMul*t.customer.reward*combo*(0.82+rating*0.09)));
+    var tip=Math.max(2,Math.round((frac*14+5*(t.shCount||0))*P.tipMul));
     G.tips+=tip;G.score+=tip;G.served++;
-    G.servedRevenue+=8+save.level*2+rating*2;
-    save.xp+=rating*5+(t.customer.id==='critic'?5:0);
-    save.reputation+=rating;
-    save.level=Math.max(1,Math.floor(Math.sqrt(save.xp/65))+1);
     t.state='happy';t.t=0;
-    floater(t.x,t.y-100,'+'+(10*n+tip)+(G.streak>=3?'  COMBO x'+combo:''),'#2fbf8a');
+    floater(t.x,t.y-100,'+'+(10*n+tip),'#2fbf8a');
     beep(1040,.12,'triangle',.05);
   }else floater(t.x,t.y-100,'+'+(10*n),'#2fbf8a');
 }
@@ -1177,7 +1085,6 @@ function update(dt){
     var ex=G.px-t.x,ey=G.py-t.y,dd=Math.hypot(ex,ey),r=48;
     if(dd<r&&dd>0){G.px=t.x+ex/dd*r;G.py=t.y+ey/dd*r}
   });
-  if(G.manualPrep&&G.manualPrep.item.st==='dead')cancelManualPrep();
   STATIONS.forEach(function(s){s.pulse=Math.max(0,s.pulse-dt*3);s.prog=0});
   STAFF.forEach(function(s){updateStaff(s,dt)});
   refreshAct();
@@ -1188,15 +1095,14 @@ function update(dt){
   if(G.spawnAcc<=0&&empties.length){
     seat(empties[Math.floor(Math.random()*empties.length)]);
     var crowd=Math.pow(3/save.tables,0.6);
-    var pressure=1+Math.min(0.35,save.level*0.025)+Math.min(0.2,save.shifts*0.012);
-    G.spawnAcc=Math.max(2,(5.2-G.elapsed*0.03)/pressure)*(0.6+Math.random()*0.8)*crowd;
+    G.spawnAcc=Math.max(2,5.2-G.elapsed*0.03)*(0.6+Math.random()*0.8)*crowd;
   }
   AT.forEach(function(t){
     t.t+=dt;
     if(t.state==='wait'){
       t.pat-=dt;
       if(t.pat<=0){
-        t.state='angry';t.t=0;killItems(t);G.lives--;G.streak=0;G.shake=0.3;
+        t.state='angry';t.t=0;killItems(t);G.lives--;G.shake=0.3;
         floater(t.x,t.y-100,'زهق!','#d7263d');beep(180,.25,'sawtooth',.05);
         hud();
         if(G.lives<=0){finish('lives');return}
@@ -1205,10 +1111,6 @@ function update(dt){
       if(t.t>1.0){t.state='empty';t.items=[];spawnWalker(t.look,t.x,t.y-46,outRoute(t),'out',t)}
     }
   });
-  if(G.mission&&!G.missionDone&&G.mission.id!=='clean'){
-    var progress=G.mission.id==='serve'?G.served:G.bestStreak;
-    if(progress>=G.mission.target){G.missionDone=true;G.missionReward=45+save.level*8;floater(240,245,'تم إنجاز الهدف اليومي! +'+G.missionReward,'#e7bd78');}
-  }
   for(var i=G.floaters.length-1;i>=0;i--){
     var f=G.floaters[i];f.life-=dt*0.9;f.y-=dt*34;
     if(f.life<=0)G.floaters.splice(i,1);
@@ -1448,7 +1350,7 @@ function drawSlots(){
     var it=SLOTS[i];
     if(!it)continue;
     var x=slotX(i);
-    if(it.st==='mk'||it.st==='mp'){
+    if(it.st==='mk'){
       ctx.globalAlpha=.35;cup(x,118,it.d,0.75);ctx.globalAlpha=1;
     }else{
       cup(x,117,it.d,0.85);
@@ -1512,12 +1414,6 @@ function drawTable(t){
   ctx.fillStyle='#d4a72c';rr(t.x+15,t.y-8,9,7,2);ctx.fill();
   ctx.fillStyle='rgba(28,20,18,.55)';ctx.font='900 10px Cairo, sans-serif';ctx.textAlign='center';ctx.fillText(String(t.idx+1),t.x+1,t.y+14);
   /* المشروبات اللي اتسلمت */
-  if(seated&&t.customer){
-    ctx.save();ctx.font='900 10px Cairo, sans-serif';ctx.textAlign='center';
-    var tw=ctx.measureText(t.customer.name).width+16;
-    ctx.fillStyle=t.customer.color;rr(t.x-tw/2,t.y+34,tw,16,8);ctx.fill();
-    ctx.fillStyle='#fff';ctx.fillText(t.customer.name,t.x,t.y+45.5);ctx.restore();
-  }
   var dn=t.items.filter(function(i){return i.st==='done'});
   dn.forEach(function(i,k){cup(t.x-8+k*15,t.y+3,i.d,0.55)});
   if(t.state==='happy'&&!dn.length)cup(t.x,t.y+2,0,0.8);

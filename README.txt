@@ -1,9 +1,14 @@
-DIVA CAFE 3D - VISUAL UPDATE v3
+DIVA CAFE — 2D RESTORE BUILD
+===========================
 
-This build improves the 3D scene with rounded low-poly character meshes, articulated limbs, facial details, furniture and counter details, framed menu boards, pastry display, plants, pendant lights, and higher canvas resolution.
+This package restores the 2D stable build. It does not contain the experimental 3D scene.
 
-It also removes the portrait blocking overlay; the existing landscape-rotation behavior remains. The service-worker cache was bumped to v3 so installed copies can fetch the updated files.
+GitHub Pages deployment:
+1. Extract this ZIP.
+2. Upload the CONTENTS of this folder to the repository root (index.html must be at the root).
+3. Allow GitHub Pages to finish deploying, then open the game online once.
+4. Close the installed app completely and reopen it. The service worker cache version is bumped to v3-2d-restore so the old 3D cache is retired.
 
-Important scope note: this is a visual upgrade to the current standalone 3D prototype. It does not yet restore the full management/economy/progression systems from the original DIVA CAFE game, and it is not photorealistic AAA 3D.
+The build uses the existing local save keys diva-save-v2 and diva-settings-v1. Do not clear site data or uninstall the app if you want to preserve local progress.
 
-To publish: upload the contents of this folder to the repository root on GitHub Pages. After updating, close the installed app fully and reopen it so the v3 service worker can activate. If the old scene persists, clear the site's stored data/cache or reinstall the PWA.
+Orientation: portrait (2D original layout).
