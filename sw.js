@@ -1,15 +1,15 @@
 /* DIVA CAFE service worker — scoped cache and safe upgrades. */
-const VERSION = 'v8-landscape';
+const VERSION = 'v9-landscape';
 const CACHE = 'diva-cafe-' + VERSION;
 const CACHE_PREFIX = 'diva-cafe-';
 const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './assets/icons/icon-192.png',
-  './assets/icons/icon-512.png',
-  './assets/icons/apple-touch-icon.png',
-  './assets/icons/favicon-32.png'
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png',
+  './favicon-32.png'
 ];
 
 self.addEventListener('install', (event) => {
