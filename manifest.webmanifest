@@ -1,7 +1,7 @@
 {
   "name": "DIVA CAFE",
   "short_name": "DIVA CAFE",
-  "description": "لعبة إدارة كافيه Diva: أدر العمال، اجمع البقشيش، وطوّر الكافيه.",
+  "description": "لعبة إدارة كافيه Diva ثلاثية الأبعاد: أدر العمال، اجمع البقشيش، وطوّر الكافيه.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./index.html",

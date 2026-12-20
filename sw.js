@@ -1,5 +1,5 @@
 /* DIVA CAFE service worker — scoped cache and safe upgrades. */
-const VERSION = 'v3-2d-restore';
+const VERSION = 'v4-3d';
 const CACHE = 'diva-cafe-' + VERSION;
 const CACHE_PREFIX = 'diva-cafe-';
 const CORE = [
@@ -15,7 +15,7 @@ const CORE = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => cache.addAll(CORE))
+      .then((cache) => Promise.all(CORE.map((u) => cache.add(u).catch(() => null))))
       .then(() => self.skipWaiting())
   );
 });

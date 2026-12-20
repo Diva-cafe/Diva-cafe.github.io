@@ -1,14 +1,11 @@
-DIVA CAFE — 2D RESTORE BUILD
-===========================
+DIVA CAFE 3D (نسخة 3D كاملة)
 
-This package restores the 2D stable build. It does not contain the experimental 3D scene.
+لعبة الـ2D الأصلية بكل أنظمتها (المتجر، العمال، التطوير، الحفظ) بس مرسومة بـ WebGL 3D من غير مكتبات خارجية.
+- الحفظ نفس المفاتيح (diva-save-v2 / diva-settings-v1): تقدمك محفوظ.
+- لو الجهاز مش بيدعم WebGL أو حصل خطأ في الرسم، اللعبة بترجع لوحدها لنسخة 2D.
+- الإعدادات فيها خيار (جودة الرسومات: عالية / خفيفة).
 
-GitHub Pages deployment:
-1. Extract this ZIP.
-2. Upload the CONTENTS of this folder to the repository root (index.html must be at the root).
-3. Allow GitHub Pages to finish deploying, then open the game online once.
-4. Close the installed app completely and reopen it. The service worker cache version is bumped to v3-2d-restore so the old 3D cache is retired.
-
-The build uses the existing local save keys diva-save-v2 and diva-settings-v1. Do not clear site data or uninstall the app if you want to preserve local progress.
-
-Orientation: portrait (2D original layout).
+النشر على GitHub Pages:
+1) ارفع index.html و sw.js و manifest.webmanifest فوق الملفات القديمة في جذر المستودع.
+2) متمسحش فولدر assets/icons (الأيقونات موجودة عندك).
+3) افتح اللعبة أونلاين مرة، اقفل التطبيق المثبّت تماماً وافتحه تاني (الكاش بقى v4-3d).
