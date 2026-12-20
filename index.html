@@ -810,7 +810,7 @@ function start(){
     show('storeOv');return;
   }
   ensureAudio();
-  try{screen.orientation.lock('landscape').catch(function(){})}catch(_){}
+  goLandscape();
   P=params();
   buildStations();setupStaff();
   LP=makeLP();stopVoice();G.state='play';setPlayUI(true);G.time=P.time+LP.addT;G.score=0;G.tips=0;G.served=0;G.lives=3;campInit();
@@ -1835,7 +1835,7 @@ var K=0.02;                         /* logical px -> world units */
 var gl=null,prog=null,UL={},ready=false,lost=false,errN=0;
 var tex=null,atlas=null,atx=null,dynVB=null,dynIB=null,statics=[];
 var SB,DB,TB,AB;                    /* static / dynamic opaque / alpha decals / additive decals */
-var CAMP=52*Math.PI/180,CAMD=46,CAMF=26*Math.PI/180,CAMY=70*Math.PI/180,camYaw=CAMY,swaying=false;
+var CAMP=50*Math.PI/180,CAMD=46,CAMF=26*Math.PI/180,CAMY=86*Math.PI/180,camYaw=CAMY,swaying=false;
 var CAM={vp:new Float32Array(16),vpd:new Float32Array(16),inv:new Float32Array(16),w:1,h:1,q:1,
   rx:1,ry:0,rz:0,ux:0,uy:1,uz:0,invFor:null};
 var sceneSig='',DEC=[],lastT=0,dtR=0.016,TT=0;
@@ -2578,6 +2578,8 @@ function render(){
   }else render2D();
 }
 if(GFX.init()){USE3D=true;$('wrap').classList.add('d3')}
+function goLandscape(){try{var de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;var pr=(!document.fullscreenElement&&rf)?rf.call(de):null;Promise.resolve(pr).then(function(){return screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')}).catch(function(){})}catch(e){}}
+document.addEventListener('pointerdown',goLandscape,{once:true});
 function rotShown(){return window.innerHeight>window.innerWidth&&!$('rot').classList.contains('off')}
 $('rotBtn').addEventListener('click',function(){$('rot').classList.add('off');fit()});
 $('freeBtn').addEventListener('click',function(){startFree()});
