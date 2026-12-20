@@ -8,7 +8,7 @@
   "scope": "./",
   "id": "./index.html",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "landscape",
   "background_color": "#1c1412",
   "theme_color": "#1c1412",
   "categories": [
