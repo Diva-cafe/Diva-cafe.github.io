@@ -682,7 +682,7 @@ function motivate(s){
 }
 function staffNear(r){
   var best=null,bd=r;
-  STAFF.forEach(function(s){
+  (STW?STAFF.concat([STW]):STAFF).forEach(function(s){
     if(s.en<75||s.ex){var d=Math.hypot(G.px-s.x,G.py-(s.y-20));if(d<bd){bd=d;best=s}}
   });
   return best;
@@ -2431,7 +2431,7 @@ function dynamic(B){
   /* v3: dirty tables, steward */
   AT.forEach(function(t){if(t.dirty&&t.dcups){var X=t.x*K,Z=t.y*K;t.dcups.forEach(function(d,k){cup3(B,X-.18+k*.22,ty,Z+.14,d,.85)})}});
   if(STW){var sx=STW.x*K,sz=STW.y*K,sy=faceOf(STW,sx,sz);
-    person(B,{x:sx,z:sz,yaw:sy,walk:STW.walk,moving:STW._mv,pal:PAL_ST,sc:1,tray:(STW.tray||[]).slice(0,3)});SHD.push([sx,sz,1])}
+    person(B,{x:sx,z:sz,yaw:sy,walk:STW.walk,moving:STW._mv,pal:PAL_ST,sc:1,tray:(STW.tray||[]).slice(0,3),lean:STW.ex?.38:(STW.en<40?.1:0),closed:STW.ex,tilt:STW.ex?.35:0,mood:(STW.en<25&&!STW.ex)?'worry':'norm'});SHD.push([sx,sz,1])}
   /* slots */
   for(i=0;i<SLOTN;i++){var it=SLOTS[i];if(it&&it.st==='rd')cup3(B,slotX(i)*K,1.068,2.45,it.d,1.1)}
   /* TV */
@@ -2530,7 +2530,7 @@ function overlay(){
   ctx.setTransform(CAM.q,0,0,CAM.q,0,0);ctx.clearRect(0,0,CAM.w,CAM.h);ctx.direction='rtl';
   var u=uiScale(),AT=act();
   STATIONS.forEach(function(s){ovStation(s,u)});
-  STAFF.forEach(function(s){ovStaff(s,u)});
+  STAFF.forEach(function(s){ovStaff(s,u)});if(STW)ovStaff(STW,u);
   AT.forEach(function(t){if(t.state==='wait'){ovBubble(t,u);ovCall(t,u)}});
   AT.forEach(function(t){if(t.dirty){var an=proj(t.x*K,1.7,t.y*K),r=11*u;ctx.save();ctx.translate(an[0],an[1]);
     ctx.fillStyle='rgba(28,20,18,.8)';ctx.beginPath();ctx.arc(0,0,r+3,0,6.3);ctx.fill();
@@ -2578,7 +2578,7 @@ function cssPos(e){var r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y
 function toLogical(e){var p=cssPos(e),h=rayPlane(p.x,p.y,0);return h||{x:G.px,y:G.py}}
 function pointer(e){
   var sp=cssPos(e),hit=false,best=null,bd=Math.max(28,CAM.h*.09);
-  STAFF.forEach(function(s){var a=proj(s.x*K,.05,s.y*K),b=proj(s.x*K,1.9,s.y*K),d=segDist(sp.x,sp.y,a[0],a[1],b[0],b[1]);if(d<bd){bd=d;best=s}});
+  (STW?STAFF.concat([STW]):STAFF).forEach(function(s){var a=proj(s.x*K,.05,s.y*K),b=proj(s.x*K,1.9,s.y*K),d=segDist(sp.x,sp.y,a[0],a[1],b[0],b[1]);if(d<bd){bd=d;best=s}});
   if(best){hit=true;var s=best;
     if(Math.hypot(G.px-s.x,G.py-(s.y-20))<80){if(s.en<75||s.ex)motivate(s);else floater(s.x,s.y,'مش تعبان','#7a4a2b',2.5);ptr=null}
     else ptr={x:s.x,y:s.y+40}}
@@ -2897,7 +2897,7 @@ function cleanInit(){
   SPILLS.length=0;G.rs={sw:0,ss:0,q:0,s:0,c:0,worst:null,best:null};
   act().forEach(function(t){t.dirty=false;t.dcups=null;t.cl=0});
   TABLES.forEach(function(t){t.dirty=false;t.dcups=null;t.cl=0});
-  STW=save.stew>0?{x:W-50,y:162,home:[W-50,162],face:1,walk:0,moving:false,tray:[],ph:'idle',route:null,job:null,t:0,sc:1}:null}
+  STW=save.stew>0?{x:W-50,y:162,home:[W-50,162],face:1,walk:0,moving:false,tray:[],ph:'idle',route:null,job:null,t:0,sc:1,en:100,ex:false,boost:0,cd:0,role:'stew'}:null}
 function avgRs(){var r=G.rs;if(!r||!r.sw)return {sw:0};return {sw:r.sw,q:r.q/r.sw,s:r.s/r.sw,c:r.c/r.sw,worst:r.worst,best:r.best}}
 function shiftRating(){var r=G.rs;return r&&r.sw>0?r.ss/r.sw:0}
 function dirtLevel(ex){var n=SPILLS.length*.7;act().forEach(function(t){if(t.dirty&&t!==ex)n+=1});return n}
@@ -2930,22 +2930,27 @@ function cleanTick(dt){
     if(Math.hypot(G.px-sp.x,G.py-sp.y)<55&&!claimed(sp)){sp.cl+=dt;if(sp.cl>=.6)SPILLS.splice(i,1)}else if(!claimed(sp))sp.cl=0}
   var s=STW;if(!s)return;
   s.moving=false;
+  if(s.boost>0)s.boost-=dt;if(s.cd>0)s.cd-=dt;
+  if(s.ph!=='idle')s.en-=P.drain*LP.drain*(s.boost>0?.3:1)*dt;else if(!s.ex)s.en=Math.min(100,s.en+2*dt);
+  if(s.en<=0){s.en=0;s.ex=true}
+  if(s.ex)return;
+  var spd=P.hspeed*speedFactor(s);
   if(s.ph==='idle'){
     var best=null,bd=1e9;
     AT.forEach(function(t){if(t.dirty&&Math.hypot(G.px-t.x,G.py-t.y)>=100){var d=Math.hypot(s.x-t.x,s.y-t.y);if(d<bd){bd=d;best=t}}});
     if(!best)SPILLS.forEach(function(p){var d=Math.hypot(s.x-p.x,s.y-p.y);if(d<bd){bd=d;best=p}});
     if(best){s.job=best;s.ph='go';s.route=best.apx!==undefined?deliverRoute(best,162):[[nearestLane(best.x),162],[nearestLane(best.x),best.y],[best.x,best.y]]}
-    else if(Math.hypot(s.x-s.home[0],s.y-s.home[1])>6){s.route=s.route&&s.route.length?s.route:backRoute(s,162);follow(s,dt,95)}
+    else if(Math.hypot(s.x-s.home[0],s.y-s.home[1])>6){s.route=s.route&&s.route.length?s.route:backRoute(s,162);follow(s,dt,spd)}
   }else if(s.ph==='go'){
     var j=s.job;if((j.apx!==undefined&&!j.dirty)||(j.apx===undefined&&SPILLS.indexOf(j)<0)){s.ph='back';s.route=backRoute(s,162);s.job=null;return}
-    if(follow(s,dt,95)){s.ph='work';s.t=0}
+    if(follow(s,dt,spd)){s.ph='work';s.t=0}
   }else if(s.ph==='work'){
     var j2=s.job;s.t+=dt;
     if(s.t>=(j2.apx!==undefined?1.8:1)){
       if(j2.apx!==undefined){if(j2.dirty){s.tray=cleanT(j2)}}else{var ix=SPILLS.indexOf(j2);if(ix>-1)SPILLS.splice(ix,1)}
       s.job=null;s.ph='back';s.route=j2.apx!==undefined?[[j2.lane,j2.y],[j2.lane,162],[s.home[0],s.home[1]]]:backRoute(s,162)}
   }else if(s.ph==='back'){
-    if(follow(s,dt,95)){s.ph='idle';s.tray=[];s.route=null}}}
+    if(follow(s,dt,spd)){s.ph='idle';s.tray=[];s.route=null}}}
 /* ---------- loop ---------- */
 var last=performance.now();
 function frame(now){
