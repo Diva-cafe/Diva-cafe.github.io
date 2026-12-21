@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- DIVA CAFE (c) 2026 Azzad-Group. All rights reserved. -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -7,8 +8,8 @@
 <meta name="description" content="لعبة إدارة كافيه Diva: أدر العمال، اجمع البقشيش، وطوّر الكافيه.">
 <meta name="theme-color" content="#1c1412">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="كافيه Diva">
@@ -243,6 +244,8 @@ body:not(.inplay) #hud{display:none}
   .stars{font-size:32px;min-height:34px}.endl .big{font-size:38px}
 }
 
+.hpanel .copy{margin:0;text-align:center;font-size:11px;opacity:.5;direction:ltr}
+
 </style>
 </head>
 <body>
@@ -290,6 +293,7 @@ body:not(.inplay) #hud{display:none}
         <button id="installBtn" type="button" class="alt small" hidden>نزّل اللعبة</button>
         <button id="resetBtn" type="button" class="small alt">ابدأ من الأول</button>
       </div>
+      <p class="copy">© 2026 Azzad-Group · كل الحقوق محفوظة</p>
       <p id="iosHint" hidden>على الآيفون: دوس زرار المشاركة في سفاري، وبعدين «إضافة إلى الشاشة الرئيسية».</p>
     </div>
   </div>
@@ -409,6 +413,7 @@ body:not(.inplay) #hud{display:none}
 
 <div id="rot"><div class="ph"></div><h2>لف الموبايل بالعرض</h2><p>اللعبة بقت بالعرض عشان تدّيك مساحة أكبر.</p><button id="rotBtn" type="button" class="alt small" style="color:var(--gold);border:2px solid rgba(212,167,44,.6);background:transparent">كمّل بالطول</button></div>
 <script>
+/*! DIVA CAFE (c) 2026 Azzad-Group. All rights reserved. Unauthorized copying, modification or redistribution is prohibited. */
 (function(){
 var W=480,H=760;
 var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
