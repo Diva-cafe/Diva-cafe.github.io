@@ -7,8 +7,8 @@
 <meta name="description" content="لعبة إدارة كافيه Diva: أدر العمال، اجمع البقشيش، وطوّر الكافيه.">
 <meta name="theme-color" content="#1c1412">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
-<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="كافيه Diva">
@@ -217,6 +217,8 @@ body:not(.inplay) #hud{display:none}
 .df.lk{opacity:.4}
 .rewp{font-size:12px;opacity:.85;display:flex;gap:10px;align-items:center}
 .lvdet .go{font-family:var(--display);font-weight:400;font-size:22px;padding:7px;background:linear-gradient(180deg,#ffd166,#d4a72c 55%,#a77c14);color:#2a1a05;border-radius:12px;min-width:0;box-shadow:0 4px 0 #6b4d0a;margin-top:auto}
+.lvdet .go{position:sticky;bottom:0;flex-shrink:0;z-index:1}
+@media (max-height:420px){.lvdet{gap:3px;padding-top:6px}.lvdet .sub{display:none}.lvdet h2{font-size:20px}}
 .lvdet .go:disabled{filter:grayscale(1);opacity:.5}
 .lvdet .need{font-size:12px;color:#ff9d8a;font-weight:700}
 /* end */
@@ -406,10 +408,6 @@ body.full #banner{top:18%}
       <div class="setrow">
         <b>الصوت</b>
         <div class="seg" id="segSound"><button type="button" data-v="on">شغال</button><button type="button" data-v="off">موقوف</button></div>
-      </div>
-      <div class="setrow">
-        <b>المزيكا</b>
-        <div class="seg" id="segMusic"><button type="button" data-v="on">شغال</button><button type="button" data-v="off">موقوف</button></div>
       </div>
       <div class="setrow">
         <b>طريقة الحركة</b>
@@ -740,15 +738,6 @@ function ensureAudio(){
   try{if(ac&&ac.state==='suspended')ac.resume()}catch(e){}
 }
 
-/* ---------- music: diva.mp3 next to index.html (silent if missing) ---------- */
-var song=null,songOn=false;
-function syncSong(){
-  var want=songOn&&settings.music&&!document.hidden;
-  if(!want){if(song)song.pause();return}
-  if(!song){song=new Audio('diva.mp3');song.loop=true;song.volume=0.4}
-  var p=song.play();if(p&&p.catch)p.catch(function(){});
-}
-document.addEventListener('visibilitychange',syncSong);
 /* ---------- manual actions ---------- */
 var CARRY_CAP=3;
 function nearSlot(i){return Math.abs(G.px-slotX(i))<38&&G.py<190}
@@ -952,7 +941,6 @@ var MODE_DESC={
 function renderSettings(){
   function mark(id,v){document.querySelectorAll('#'+id+' button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===v)})}
   mark('segSound',muted?'off':'on');
-  mark('segMusic',settings.music?'on':'off');
   mark('segMode',settings.mode);
   mark('segSide',settings.side);
   mark('segQ',settings.q);
@@ -964,9 +952,6 @@ document.querySelectorAll('#segSound button').forEach(function(b){b.addEventList
   muted=b.getAttribute('data-v')==='off';settings.muted=muted;persistSettings();
   if(muted)stopVoice();else{ensureAudio();beep(880,.1,'triangle',.05)}
   renderSettings();
-})});
-document.querySelectorAll('#segMusic button').forEach(function(b){b.addEventListener('click',function(){
-  settings.music=b.getAttribute('data-v')==='on';persistSettings();syncSong();renderSettings();
 })});
 document.querySelectorAll('#segMode button').forEach(function(b){b.addEventListener('click',function(){
   settings.mode=b.getAttribute('data-v');persistSettings();renderSettings();
@@ -1024,7 +1009,7 @@ function STAFFNAME(s){
   return 'الأسطى حسين';
 }
 function setPlayUI(on){
-  songOn=!!on;syncSong();
+  
   document.body.classList.toggle('inplay',!!on);
   document.body.classList.toggle('full',!!on&&USE3D);
   var joy=(settings.mode==='joy')&&on;
@@ -2758,6 +2743,7 @@ var BSTYLE={'':[null,'#1c1412'],vip:['#ffd166','#4a3206'],critic:['#b46cf0','#27
 function ovBubble(t,u){
   var X=t.x*K,Z=t.y*K-(t.ps?.92:0),an=proj(X,t.ps?2.05:2.35,Z),its=t.items,n=its.length;
   var frac=Math.max(0,Math.min(1,t.pat/t.patMax)),R=n>1?15:19,gap=R*2+(t.kind?11:7),tot=(n-1)*gap;
+  an[1]=Math.max(an[1],CAM.h*CAM.top+(2*R+58)*u); /* تحت الشريط العلوي */
   var k=bKind(t),st=BSTYLE[k]||BSTYLE[''],rim=st[0]||(t.look&&t.look.shirt)||'#d4a72c';
   ctx.save();ctx.translate(an[0],an[1]);ctx.scale(u,u);
   var now=performance.now(),shake=frac<.3?Math.sin(now/45)*(1.6*(1-frac/.3)):0;
@@ -3037,7 +3023,7 @@ function decorate(t,n){
     var ids=menuIds(),l=[];for(var i=0;i<3;i++)l.push(ids[Math.floor(Math.random()*ids.length)]);
     t.pending=l;t.patMax=46*P.patMul*LP.pat;t.pat=t.patMax;t.calls=[0.4,t.patMax*.5,t.patMax*.78];
     t.look.shirt='#5b2a86';t.look.crit=true;t.look.hat=false}}
-function tipK(t){return (LP.rk?LP.rk.tip:1)* t.kind==='vip'?3:(t.kind==='critic'?5:(t.kind==='party'?1.5:1))}
+function tipK(t){return (LP.rk?LP.rk.tip:1)*(t.kind==='vip'?3:(t.kind==='critic'?5:(t.kind==='party'?1.5:1)))}
 function onServed(t,tip){
   if(t.ps){var fee=18+6*t.items.length;G.tips+=fee;G.score+=fee;floater(t.x,t.y-46,'+'+fee+' رسم لعب 🎮','#7c5cff')}
   if(t.kind==='critic')banner('🧐 الناقد مبسوط! بقشيش ×٥','#9a6fd0');
