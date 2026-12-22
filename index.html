@@ -271,6 +271,15 @@ body.inplay #hud{background:linear-gradient(180deg,#7a4a28,#5a3219 60%,#48260f);
 #hud .ic.wide{width:26px}
 #hud .qcap{display:flex;align-items:center}
 .overlay{z-index:8}
+#storyOv{padding:10px;overflow:hidden;background:rgba(18,10,6,.94)}
+.story{display:flex;direction:rtl;gap:12px;width:100%;max-width:860px;height:100%;min-height:0}
+.story img{height:100%;width:auto;max-width:42%;object-fit:cover;border-radius:16px;flex:none;align-self:center}
+.stxt{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--cream);color:var(--ink);border-radius:16px;padding:10px 16px}
+.sbody{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;text-align:right}
+.sbody h1{font-family:var(--display);font-weight:400;font-size:26px;color:var(--apron);text-align:center;margin:2px 0 8px;line-height:1.3}
+.sbody p{font-size:15px;line-height:1.9;margin:0 0 10px}
+#storyBack{flex:none;margin-top:8px}
+@media (orientation:portrait){.story{flex-direction:column}.story img{height:45%;max-width:100%;width:auto}}
 body.inplay.full{padding:0;gap:0}
 body.full #wrap.d3{border-radius:0;box-shadow:none}
 body.inplay.full #hud{position:fixed;top:0;left:0;right:0;width:auto;height:calc(44px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 0 0;z-index:5;gap:0;align-items:stretch;
@@ -332,7 +341,7 @@ body.full #banner{top:18%}
       </div>
       <button id="startBtn" type="button" class="bigbtn">▶ المراحل</button>
       <div class="hrow"><button id="freeBtn" type="button" class="alt">شيفت حر</button><button id="storeBtn" type="button" class="alt">المتجر والتطوير</button></div>
-      <div class="hrow"><button id="setBtn" type="button" class="alt">الإعدادات</button><button id="howBtn" type="button" class="alt">طريقة اللعب</button></div>
+      <div class="hrow"><button id="setBtn" type="button" class="alt">الإعدادات</button><button id="howBtn" type="button" class="alt">طريقة اللعب</button><button id="storyBtn" type="button" class="alt">القصة</button></div>
       <p class="lock" id="homeNote"></p>
       <p class="stats" id="homeStats"></p>
       <div class="foot">
@@ -341,6 +350,20 @@ body.full #banner{top:18%}
       </div>
       <p class="copy">© 2026 Azzad-Group · كل الحقوق محفوظة</p>
       <p id="iosHint" hidden>على الآيفون: دوس زرار المشاركة في سفاري، وبعدين «إضافة إلى الشاشة الرئيسية».</p>
+    </div>
+  </div>
+
+  <!-- القصة -->
+  <div class="overlay" id="storyOv" hidden>
+    <div class="story">
+      <img src="story.jpg" alt="ديفا في الكافيه" width="720" height="960">
+      <div class="stxt">
+        <div class="sbody" id="storyBody">
+          <h1>حكاية حلم... بدأ من القلب ❤️</h1>
+          <p>أهلًا، أنا جني... أو زي ما ناس كتير بتحب تناديني، ديفا.</p><p>يمكن بالنسبة لناس كتير الكافيه مجرد مكان بيشربوا فيه قهوتهم، أو بيقضوا فيه شوية وقت حلو، لكن بالنسبة لي الموضوع مختلف تمامًا.</p><p>أنا من الناس اللي بتحب التفاصيل الصغيرة... ريحة القهوة أول ما تتعمل، صوت الماكينة، شكل الحلويات وهي مترتبة في الفاترينة، الإضاءة الهادية، والمزيكا اللي بتخلي المكان له روح مختلفة.</p><p>من زمان وأنا بتخيل إن يكون عندي مكاني الخاص، كافيه يكون جزء مني، يشبه شخصيتي، ويعبر عن كل حاجة بحبها. كنت بتخيل شكله، ألوانه، الديكور، المشروبات اللي هقدمها، وحتى شكل أول زبون هيدخل من بابه.</p><p>كنت ساعات أسرح بخيالي وأتخيل نفسي واقفة ورا الكاونتر، بجهز القهوة بإيدي، وبستقبل الناس بابتسامة، وكل واحد يدخل المكان يحس إنه مش غريب، وإنه في مكان يقدر يرتاح فيه ويستمتع بوقته.</p><p>عارفة إن الأحلام مش دايمًا بتكون سهلة، وإن الطريق ليها ممكن يكون طويل، وفيه تعب ومحاولات كتير، ويمكن حاجات متنجحش من أول مرة... لكن عمري ما حبيت أسيب حلمي لمجرد إن تحقيقه صعب.</p><p>علشان كده قررت أبدأ، حتى لو البداية مجرد خطوة صغيرة.</p><p>هنا هحاول أبني كل حاجة بنفسي، أختار كل تفصيلة، أتعلم من أخطائي، وأكبر يوم بعد يوم. هفرح بكل نجاح صغير، وهحاول تاني كل ما أقع، لأن المكان ده مش مجرد مشروع بالنسبالي.</p><p>ده حلمي... وده المكان اللي نفسي أشوفه حقيقة في يوم من الأيام.</p><p>يمكن النهارده إحنا بنبدأ حكاية جوه لعبة، لكن مين عارف؟ يمكن بكرة أبقى واقفة في كافيه حقيقي، فاتحة بابه بإيدي، وبستقبل الناس في المكان اللي فضلت أحلم بيه سنين.</p><p>لحد ما اليوم ده ييجي، خلوني أعيش حلمي خطوة بخطوة...</p>
+        </div>
+        <button id="storyBack" type="button">رجوع</button>
+      </div>
     </div>
   </div>
 
@@ -383,6 +406,10 @@ body.full #banner{top:18%}
       <div class="setrow">
         <b>الصوت</b>
         <div class="seg" id="segSound"><button type="button" data-v="on">شغال</button><button type="button" data-v="off">موقوف</button></div>
+      </div>
+      <div class="setrow">
+        <b>المزيكا</b>
+        <div class="seg" id="segMusic"><button type="button" data-v="on">شغال</button><button type="button" data-v="off">موقوف</button></div>
       </div>
       <div class="setrow">
         <b>طريقة الحركة</b>
@@ -634,11 +661,12 @@ function params(){
 }
 var SET_KEY='diva-settings-v1';
 function loadSettings(){
-  var o={muted:false,mode:'drag',side:'left',q:'high'};
+  var o={muted:false,music:true,mode:'drag',side:'left',q:'high'};
   try{
     var r=JSON.parse(localStorage.getItem(SET_KEY)||'null');
     if(r){
       if(typeof r.muted==='boolean')o.muted=r.muted;
+      if(typeof r.music==='boolean')o.music=r.music;
       if(r.mode==='joy'||r.mode==='drag')o.mode=r.mode;
       if(r.side==='left'||r.side==='right')o.side=r.side;
       if(r.q==='low'||r.q==='high')o.q=r.q;
@@ -712,6 +740,15 @@ function ensureAudio(){
   try{if(ac&&ac.state==='suspended')ac.resume()}catch(e){}
 }
 
+/* ---------- music: diva.mp3 next to index.html (silent if missing) ---------- */
+var song=null,songOn=false;
+function syncSong(){
+  var want=songOn&&settings.music&&!document.hidden;
+  if(!want){if(song)song.pause();return}
+  if(!song){song=new Audio('diva.mp3');song.loop=true;song.volume=0.4}
+  var p=song.play();if(p&&p.catch)p.catch(function(){});
+}
+document.addEventListener('visibilitychange',syncSong);
 /* ---------- manual actions ---------- */
 var CARRY_CAP=3;
 function nearSlot(i){return Math.abs(G.px-slotX(i))<38&&G.py<190}
@@ -841,7 +878,7 @@ function callOrder(t,again){
 
 /* ---------- screens ---------- */
 function show(which){
-  ['homeOv','setOv','storeOv','endOv','lvOv','howOv'].forEach(function(id){$(id).hidden=(id!==which)});
+  ['homeOv','setOv','storeOv','endOv','lvOv','howOv','storyOv'].forEach(function(id){$(id).hidden=(id!==which)});
 }
 function refreshHome(){
   $('bankHome').textContent=save.coins;
@@ -915,6 +952,7 @@ var MODE_DESC={
 function renderSettings(){
   function mark(id,v){document.querySelectorAll('#'+id+' button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===v)})}
   mark('segSound',muted?'off':'on');
+  mark('segMusic',settings.music?'on':'off');
   mark('segMode',settings.mode);
   mark('segSide',settings.side);
   mark('segQ',settings.q);
@@ -927,6 +965,9 @@ document.querySelectorAll('#segSound button').forEach(function(b){b.addEventList
   if(muted)stopVoice();else{ensureAudio();beep(880,.1,'triangle',.05)}
   renderSettings();
 })});
+document.querySelectorAll('#segMusic button').forEach(function(b){b.addEventListener('click',function(){
+  settings.music=b.getAttribute('data-v')==='on';persistSettings();syncSong();renderSettings();
+})});
 document.querySelectorAll('#segMode button').forEach(function(b){b.addEventListener('click',function(){
   settings.mode=b.getAttribute('data-v');persistSettings();renderSettings();
 })});
@@ -936,6 +977,8 @@ document.querySelectorAll('#segSide button').forEach(function(b){b.addEventListe
 document.querySelectorAll('#segQ button').forEach(function(b){b.addEventListener('click',function(){
   settings.q=b.getAttribute('data-v');persistSettings();renderSettings();fit();
 })});
+$('storyBtn').addEventListener('click',function(){show('storyOv');$('storyBody').scrollTop=0});
+$('storyBack').addEventListener('click',function(){show('homeOv')});
 $('setBtn').addEventListener('click',function(){renderSettings();show('setOv')});
 $('setBack').addEventListener('click',function(){show('homeOv')});
 /* ---------- analog + action button ---------- */
@@ -981,6 +1024,7 @@ function STAFFNAME(s){
   return 'الأسطى حسين';
 }
 function setPlayUI(on){
+  songOn=!!on;syncSong();
   document.body.classList.toggle('inplay',!!on);
   document.body.classList.toggle('full',!!on&&USE3D);
   var joy=(settings.mode==='joy')&&on;

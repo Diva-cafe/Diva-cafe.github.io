@@ -1,5 +1,5 @@
 /* DIVA CAFE service worker — scoped cache and safe upgrades. */
-const VERSION = 'v19-lounge';
+const VERSION = 'v21-story';
 const CACHE = 'diva-cafe-' + VERSION;
 const CACHE_PREFIX = 'diva-cafe-';
 const CORE = [
@@ -9,7 +9,8 @@ const CORE = [
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
-  './favicon-32.png'
+  './favicon-32.png',
+  './story.jpg'
 ];
 
 self.addEventListener('install', (event) => {
@@ -34,6 +35,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
+  if (request.url.endsWith('.mp3')) return; // audio needs range requests
 
   const url = new URL(request.url);
   const sameOrigin = url.origin === self.location.origin;
