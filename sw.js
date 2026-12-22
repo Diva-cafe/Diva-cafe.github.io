@@ -1,15 +1,17 @@
 /* DIVA CAFE service worker — scoped cache and safe upgrades. */
-const VERSION = 'v22-fixes';
+const VERSION = 'v23-echo';
 const CACHE = 'diva-cafe-' + VERSION;
 const CACHE_PREFIX = 'diva-cafe-';
 const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png',
-  './apple-touch-icon.png',
-  './favicon-32.png',
+  './diva-icon-192.png',
+  './diva-icon-512.png',
+  './diva-maskable-512.png',
+  './diva-apple-180.png',
+  './diva-fav-32.png',
+  './echo-logo.png',
   './story.jpg'
 ];
 
