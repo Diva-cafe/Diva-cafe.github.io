@@ -1934,10 +1934,7 @@ function render2D(){
     if(it.k==='t')drawTable(it.o);
     else if(it.k==='w')drawWalker(it.o);
     else if(it.k==='s'){var s=it.o;drawChar(s.x,s.y,s.face,s.walk,s.moving,s.tray.map(function(i){return i.d}),s.pal,s.sc);drawStaffExtras(s)}
-    else{var hi=window.DIVA_HERO;
-      if(hi&&hi.complete&&hi.naturalWidth){var hf=G.moving?1+(Math.floor(G.walk/(Math.PI*2)*8)%8):0;ctx.drawImage(hi,hf*208,0,208,512,G.px-22,G.py-104,44,108);
-        G.carry.forEach(function(c,k){cup(G.px-10+k*20,G.py-46,c.d,0.8)})}
-      else drawChar(G.px,G.py,G.face,G.walk,G.moving,G.carry.map(function(i){return i.d}),PAL_M,0.82)}
+    else drawChar(G.px,G.py,G.face,G.walk,G.moving,G.carry.map(function(i){return i.d}),PAL_M,0.82);
   });
   AT.forEach(drawBubble);
   AT.forEach(drawCall);
@@ -2099,8 +2096,8 @@ Batch.prototype.quad=function(cx,cy,cz,ax,ay,az,bx,by,bz,u0,v0,u1,v1,r,g,b,a,em,
 
 /* ---------- shaders ---------- */
 var VS='attribute vec3 aPos;attribute vec3 aNor;attribute vec4 aCol;attribute vec2 aUv;attribute float aEm;uniform mat4 uVP;varying vec3 vN;varying vec4 vC;varying vec2 vUv;varying float vEm;void main(){vN=aNor;vC=aCol;vUv=aUv;vEm=aEm;gl_Position=uVP*vec4(aPos,1.0);}';
-var FS='precision mediump float;varying vec3 vN;varying vec4 vC;varying vec2 vUv;varying float vEm;uniform sampler2D uTex;uniform float uUseTex;uniform vec3 uLD;uniform vec3 uKey;uniform vec3 uSky;uniform vec3 uGnd;uniform float uCut;'+
-  'void main(){vec4 c=vC;if(uUseTex>0.5){c*=texture2D(uTex,vUv);if(c.a<uCut)discard;}vec3 n=normalize(vN);float d=max(dot(n,uLD),0.0);vec3 amb=mix(uGnd,uSky,n.y*0.5+0.5);vec3 lit=c.rgb*(amb+uKey*d);gl_FragColor=vec4(mix(lit,c.rgb,vEm),c.a);}';
+var FS='precision mediump float;varying vec3 vN;varying vec4 vC;varying vec2 vUv;varying float vEm;uniform sampler2D uTex;uniform float uUseTex;uniform vec3 uLD;uniform vec3 uKey;uniform vec3 uSky;uniform vec3 uGnd;'+
+  'void main(){vec4 c=vC;if(uUseTex>0.5){c*=texture2D(uTex,vUv);}vec3 n=normalize(vN);float d=max(dot(n,uLD),0.0);vec3 amb=mix(uGnd,uSky,n.y*0.5+0.5);vec3 lit=c.rgb*(amb+uKey*d);gl_FragColor=vec4(mix(lit,c.rgb,vEm),c.a);}';
 var STRIDE=52;
 
 /* ---------- texture atlas (glow, sign, number badges) ---------- */
@@ -2167,7 +2164,7 @@ function setupGL(){
   gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error('link: '+gl.getProgramInfoLog(prog));
   gl.useProgram(prog);
   UL.vp=gl.getUniformLocation(prog,'uVP');UL.tex=gl.getUniformLocation(prog,'uTex');UL.use=gl.getUniformLocation(prog,'uUseTex');
-  UL.ld=gl.getUniformLocation(prog,'uLD');UL.key=gl.getUniformLocation(prog,'uKey');UL.sky=gl.getUniformLocation(prog,'uSky');UL.gnd=gl.getUniformLocation(prog,'uGnd');UL.cut=gl.getUniformLocation(prog,'uCut');heroTex=null;
+  UL.ld=gl.getUniformLocation(prog,'uLD');UL.key=gl.getUniformLocation(prog,'uKey');UL.sky=gl.getUniformLocation(prog,'uSky');UL.gnd=gl.getUniformLocation(prog,'uGnd');
   for(var i=0;i<5;i++)gl.enableVertexAttribArray(i);
   dynVB=gl.createBuffer();dynIB=gl.createBuffer();
   tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
@@ -2619,32 +2616,6 @@ function glowAdd(x,y,z,w,h,col,a){var c=CL(col),u=UV.glow;AB.quad(x,y,z,CAM.rx*w
 function puff(x,y,z,w,a){var u=UV.glow;TB.quad(x,y,z,CAM.rx*w,CAM.ry*w,CAM.rz*w,CAM.ux*w,CAM.uy*w,CAM.uz*w,u[0],u[1],u[2],u[3],1,1,1,a,1,0,0,1)}
 function groundAdd(x,z,w,d,col,a){var c=CL(col),u=UV.glow;AB.quad(x,.014,z,w,0,0,0,0,-d,u[0],u[1],u[2],u[3],c[0],c[1],c[2],a,1,0,1,0)}
 
-/* ---------- Diva: main character from the 5-view sheet ---------- */
-var HERO=new Image(),heroTex=null,heroOk=false,HB=null,HH=2.9;
-window.DIVA_HERO=HERO;HERO.onload=function(){heroOk=true};HERO.src='diva-hero-walk.png';
-function heroView(yaw){ /* returns [row: 0 front, 1 side, 2 back, mirrored] */
-  var a=Math.atan2(Math.sin(yaw+camYaw),Math.cos(yaw+camYaw)),m=Math.abs(a),r=m<.9?0:m<2.3?1:2;
-  return [r,r===1&&a<0]} /* side frames are drawn facing right */
-function heroFrame(moving){return moving?1+(Math.floor(G.walk/(Math.PI*2)*8)%8):0} /* 0 = idle, 1-8 = walk cycle */
-function uploadHero(){
-  heroTex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,heroTex);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,HERO);
-  [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(function(k){gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR)});
-  [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(function(k){gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE)});
-  gl.bindTexture(gl.TEXTURE_2D,tex)}
-function drawHero(){
-  if(!heroOk)return;
-  if(!heroTex)uploadHero();
-  var x=G.px*K,z=G.py*K,v=heroView(G._yaw||-CAMY),mv=G._mv,
-      bob=mv?0:Math.sin(TT*2.2)*.008,sway=0,c=heroFrame(mv),
-      h=HH/Math.cos(CAMP*.75),w=HH*208/512,u0=c/9,u1=(c+1)/9,v0=v[0]/3,v1=(v[0]+1)/3;
-  if(v[1]){var t=u0;u0=u1;u1=t}
-  HB.reset();HB.quad(x+CAM.rx*sway*h*.5,bob+h/2,z+CAM.rz*sway*h*.5,CAM.rx*w,CAM.ry*w,CAM.rz*w,CAM.rx*sway*h,h,CAM.rz*sway*h,u0,v0,u1,v1,1,1,1,1,1,0,0,1);
-  gl.bindTexture(gl.TEXTURE_2D,heroTex);gl.uniform1f(UL.use,1);gl.uniform1f(UL.cut,.5);
-  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-  flushDyn(HB);
-  gl.disable(gl.BLEND);gl.uniform1f(UL.cut,0);gl.uniform1f(UL.use,0);gl.bindTexture(gl.TEXTURE_2D,tex)}
-
 /* ---------- per-frame scene ---------- */
 var SEATS=[[.92,0],[0,-.95],[0,.95],[-.9,0]];
 var SEAT_PICK=[[0],[1,2],[1,2,0],[1,2,0,3]];
@@ -2657,12 +2628,10 @@ function tableTop(){return hasD('cloth')?.82:.806}
 function dynamic(B){
   var i,t,AT=act();SHD.length=0;
   /* manager */
-  var px=G.px*K,pz=G.py*K,yaw=faceOf(G,px,pz);G._yaw=yaw;
+  var px=G.px*K,pz=G.py*K,yaw=faceOf(G,px,pz);
   var carry=G.carry.map(function(it){return it.d});
-  if(!heroOk)person(B,{x:px,z:pz,yaw:yaw,walk:G.walk,moving:G._mv,pal:PAL_M,sc:1,tray:carry});
-  else carry.forEach(function(d,k){var o=(k-(carry.length-1)/2)*.32;cup3(B,px-Math.sin(camYaw)*.3+CAM.rx*o,1.65,pz+Math.cos(camYaw)*.3+CAM.rz*o,d,1)});
-  SHD.push([px,pz,1]);
-  if(G.state==='play'){var bb=Math.sin(TT*3.3)*.06;mI(PM);tr(PM,px,(heroOk?4.75:2.32)+bb,pz);rx(PM,Math.PI);sc(PM,.2,.26,.2);B.prim(CYTAP,PM,1,.82,.4,1,0,.7)}
+  person(B,{x:px,z:pz,yaw:yaw,walk:G.walk,moving:G._mv,pal:PAL_M,sc:1,tray:carry});SHD.push([px,pz,1]);
+  if(G.state==='play'){var bb=Math.sin(TT*3.3)*.06;mI(PM);tr(PM,px,2.32+bb,pz);rx(PM,Math.PI);sc(PM,.2,.26,.2);B.prim(CYTAP,PM,1,.82,.4,1,0,.7)}
   /* staff */
   STAFF.forEach(function(s){
     var x=s.x*K,z=s.y*K,fixed=(s.role==='bar'&&s.ph==='make')?Math.PI:undefined,yw=faceOf(s,x,z,fixed);
@@ -2886,7 +2855,6 @@ function render(){
   gl.disable(gl.BLEND);gl.depthMask(true);gl.uniform1f(UL.use,0);
   drawStatics();
   DB.reset();DB.sink=flushDyn;dynamic(DB);flushDyn(DB);
-  drawHero();
   gl.enable(gl.BLEND);gl.depthMask(false);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-2);gl.uniform1f(UL.use,1);
   gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   TB.reset();TB.sink=flushDyn;decalsAlpha(TB);flushDyn(TB);
@@ -2916,7 +2884,7 @@ function init(){
   try{
     mkPrims();LEG=cylP(8,1,.82);TORSO=cylP(12,1,.84);SHOE=SPL;CYG=cylP(10,1,.76);CYCUP=cylP(10,1,.68);CYTAP=cylP(10,1,.6);
     if(!setupGL())return false;
-    SB=new Batch(60000);DB=new Batch(60000);TB=new Batch(8000);AB=new Batch(4000);HB=new Batch(64);
+    SB=new Batch(60000);DB=new Batch(60000);TB=new Batch(8000);AB=new Batch(4000);
     var c=$('gl');
     c.addEventListener('webglcontextlost',function(e){e.preventDefault();lost=true});
     c.addEventListener('webglcontextrestored',function(){try{statics.length=0;CYC={};setupGL();mkPrims();LEG=cylP(8,1,.82);TORSO=cylP(12,1,.84);SHOE=SPL;CYG=cylP(10,1,.76);CYCUP=cylP(10,1,.68);CYTAP=cylP(10,1,.6);sceneSig='';lost=false;fit()}catch(e){errN=9}});
