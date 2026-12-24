@@ -1935,7 +1935,7 @@ function render2D(){
     else if(it.k==='w')drawWalker(it.o);
     else if(it.k==='s'){var s=it.o;drawChar(s.x,s.y,s.face,s.walk,s.moving,s.tray.map(function(i){return i.d}),s.pal,s.sc);drawStaffExtras(s)}
     else{var hi=window.DIVA_HERO;
-      if(hi&&hi.complete&&hi.naturalWidth){var hy=G.moving?Math.abs(Math.sin(G.walk))*4:0;ctx.drawImage(hi,0,0,208,512,G.px-22,G.py-104-hy,44,108);
+      if(hi&&hi.complete&&hi.naturalWidth){var hf=G.moving?1+(Math.floor(G.walk/(Math.PI*2)*8)%8):0;ctx.drawImage(hi,hf*208,0,208,512,G.px-22,G.py-104,44,108);
         G.carry.forEach(function(c,k){cup(G.px-10+k*20,G.py-46,c.d,0.8)})}
       else drawChar(G.px,G.py,G.face,G.walk,G.moving,G.carry.map(function(i){return i.d}),PAL_M,0.82)}
   });
@@ -2621,11 +2621,11 @@ function groundAdd(x,z,w,d,col,a){var c=CL(col),u=UV.glow;AB.quad(x,.014,z,w,0,0
 
 /* ---------- Diva: main character from the 5-view sheet ---------- */
 var HERO=new Image(),heroTex=null,heroOk=false,HB=null,HH=2.9;
-window.DIVA_HERO=HERO;HERO.onload=function(){heroOk=true};HERO.src='diva-hero.png';
-function heroView(yaw){ /* returns [frame, mirrored] */
-  var a=Math.atan2(Math.sin(yaw+camYaw),Math.cos(yaw+camYaw)),m=Math.abs(a),f=m<.39?0:m<1.18?1:m<1.96?2:m<2.75?3:4;
-  /* drawn facing: 3/4 front = left, side and 3/4 back = right */
-  return [f,f===1?a>0:(f===2||f===3)?a<0:false]}
+window.DIVA_HERO=HERO;HERO.onload=function(){heroOk=true};HERO.src='diva-hero-walk.png';
+function heroView(yaw){ /* returns [row: 0 front, 1 side, 2 back, mirrored] */
+  var a=Math.atan2(Math.sin(yaw+camYaw),Math.cos(yaw+camYaw)),m=Math.abs(a),r=m<.9?0:m<2.3?1:2;
+  return [r,r===1&&a<0]} /* side frames are drawn facing right */
+function heroFrame(moving){return moving?1+(Math.floor(G.walk/(Math.PI*2)*8)%8):0} /* 0 = idle, 1-8 = walk cycle */
 function uploadHero(){
   heroTex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,heroTex);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,HERO);
@@ -2636,10 +2636,10 @@ function drawHero(){
   if(!heroOk)return;
   if(!heroTex)uploadHero();
   var x=G.px*K,z=G.py*K,v=heroView(G._yaw||-CAMY),mv=G._mv,
-      bob=mv?Math.abs(Math.sin(G.walk))*.09:Math.sin(TT*2.2)*.008,sway=mv?Math.sin(G.walk)*.05:0,
-      h=HH/Math.cos(CAMP*.75),w=HH*208/512,u0=v[0]/5,u1=(v[0]+1)/5;
+      bob=mv?0:Math.sin(TT*2.2)*.008,sway=0,c=heroFrame(mv),
+      h=HH/Math.cos(CAMP*.75),w=HH*208/512,u0=c/9,u1=(c+1)/9,v0=v[0]/3,v1=(v[0]+1)/3;
   if(v[1]){var t=u0;u0=u1;u1=t}
-  HB.reset();HB.quad(x+CAM.rx*sway*h*.5,bob+h/2,z+CAM.rz*sway*h*.5,CAM.rx*w,CAM.ry*w,CAM.rz*w,CAM.rx*sway*h,h,CAM.rz*sway*h,u0,0,u1,1,1,1,1,1,1,0,0,1);
+  HB.reset();HB.quad(x+CAM.rx*sway*h*.5,bob+h/2,z+CAM.rz*sway*h*.5,CAM.rx*w,CAM.ry*w,CAM.rz*w,CAM.rx*sway*h,h,CAM.rz*sway*h,u0,v0,u1,v1,1,1,1,1,1,0,0,1);
   gl.bindTexture(gl.TEXTURE_2D,heroTex);gl.uniform1f(UL.use,1);gl.uniform1f(UL.cut,.5);
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   flushDyn(HB);
