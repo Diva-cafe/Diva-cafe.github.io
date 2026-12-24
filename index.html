@@ -298,6 +298,37 @@ body.full #time.low{color:#ff6b6b}
 body.full #banner{top:18%}
 @media (max-width:760px){body.full #hud small{font-size:11px}body.full #hud b{font-size:17px}body.full #hud .ic{width:17px;height:17px}body.full #hud .ic.wide{width:21px}body.full #hud .cell{gap:3px}body.full #hearts{font-size:17px}body.full #hud .tcap{padding-left:10px}body.full #hud .qcap{padding-right:8px}body.full #quitBtn{padding:3px 10px;font-size:14px}}
 
+/* ===== الحقيبة وأيقونات الرئيسية ===== */
+#side{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:2;direction:rtl}
+#side button{position:relative;min-width:0;width:66px;padding:4px 2px;font-size:11px;display:flex;flex-direction:column;align-items:center;border-radius:12px;background:rgba(28,20,18,.9);color:var(--cream);border:2px solid rgba(212,167,44,.6)}
+#side button span{font-size:22px;line-height:1.2}
+.dot{position:absolute;top:-3px;right:-3px;width:13px;height:13px;border-radius:50%;background:#e5383b;border:2px solid #fff}
+.dot[hidden],#evCard[hidden],#heroSay[hidden],#heroImg[hidden],#heroEmo[hidden]{display:none}
+#evCard{position:absolute;left:84px;top:8px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 12px;border-radius:14px;background:linear-gradient(180deg,#8f1d2c,#5c101b);border:2px solid #e9bf4a;color:#fff;direction:rtl;z-index:2}
+#evCard b{font-size:13px}#evCard small{font-size:11px;opacity:.85}
+#evCard button{min-width:0;font-size:12px;padding:3px 12px;border-radius:8px}
+#heroBox{position:absolute;left:8px;bottom:8px;display:flex;align-items:flex-end;gap:6px;z-index:2;direction:ltr}
+#hero{order:-1;min-width:0;width:96px;padding:0 0 3px;background:#4a2e1f;border:2px solid #e9bf4a;border-radius:16px;overflow:hidden;color:var(--cream);display:flex;flex-direction:column;align-items:center}
+#hero img{width:100%;display:block}#hero span{font-size:48px}#hero b{font-size:13px}
+#hero.hop{animation:hop .5s}@keyframes hop{40%{transform:translateY(-12px)}}
+#heroSay{max-width:170px;margin:0 0 40px;padding:6px 10px;border-radius:12px;background:#fff;color:#2a170e;font-weight:900;font-size:12px;direction:rtl;text-align:center}
+#bagOv{background:rgba(18,10,6,.97);padding:8px 10px}
+.bagwrap{width:100%;max-width:860px;height:100%;display:flex;flex-direction:column;gap:6px;direction:rtl}
+.bagtop{display:flex;align-items:center;gap:10px}.bagtop h1{flex:1;margin:0;font-family:var(--display);font-weight:400;font-size:24px;color:var(--gold)}
+.bagtop button{min-width:0;font-size:13px;padding:4px 14px}
+#bagTabs{display:flex;gap:5px}
+#bagTabs button{flex:1;min-width:0;font-size:12px;padding:6px 2px;border-radius:9px;background:rgba(246,237,224,.08);color:var(--cream);border:1px solid rgba(212,167,44,.35)}
+#bagTabs button.on{background:var(--gold);color:#2a1a05;font-weight:900}
+#bagList{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));grid-auto-rows:max-content;gap:7px;align-content:start;touch-action:pan-y}
+.bc{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;border-radius:12px;background:rgba(246,237,224,.09);border:1px solid rgba(212,167,44,.4);color:var(--cream);text-align:center}
+.bc img{width:84px;height:107px;border-radius:10px;display:block}
+.bc .emo{font-size:42px;line-height:1.3}
+.bc b{font-size:14px}.bc small{font-size:11px;opacity:.85}.bc .tag{color:#2fbf8a;font-weight:900}
+.bc.locked img,.bc.locked .emo{filter:grayscale(1) brightness(.6)}
+.bc button{min-width:0;font-size:12px;padding:4px 10px;border-radius:8px}
+.brow{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.bnote,.bhead{grid-column:1/-1;margin:2px 0;text-align:center;color:var(--cream);font-size:12.5px}
+.bhead{font-size:15px;color:var(--gold)}
 </style>
 </head>
 <body>
@@ -335,6 +366,13 @@ s.addEventListener('click',hide)})();
 
 <!-- الرئيسية -->
   <div class="overlay" id="homeOv">
+    <div id="side">
+      <button id="bagBtn" type="button"><span>🎒</span>الحقيبة</button>
+      <button id="giftBtn" type="button"><span>🎁</span>الهدية<i class="dot" id="giftDot" hidden></i></button>
+      <button id="achBtn" type="button"><span>🏆</span>الإنجازات<i class="dot" id="achDot" hidden></i></button>
+    </div>
+    <div id="evCard" hidden><b>🎄 حدث الكريسماس</b><small id="evLeft"></small><button id="evBtn" type="button">متجر الحدث</button></div>
+    <div id="heroBox"><p id="heroSay" hidden></p><button id="hero" type="button" aria-label="ديفا"><img id="heroImg" alt="ديفا" hidden><span id="heroEmo">👩‍🍳</span><b>ديفا</b></button></div>
     <div class="hpanel">
       <div class="logo">
         <svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true">
@@ -367,6 +405,21 @@ s.addEventListener('click',hide)})();
       </div>
       <p class="copy">© 2026 Azzad-Group · كل الحقوق محفوظة</p>
       <p id="iosHint" hidden>على الآيفون: دوس زرار المشاركة في سفاري، وبعدين «إضافة إلى الشاشة الرئيسية».</p>
+    </div>
+  </div>
+
+  <!-- الحقيبة -->
+  <div class="overlay" id="bagOv" hidden>
+    <div class="bagwrap">
+      <div class="bagtop">
+        <button id="bagBack" type="button">رجوع ›</button>
+        <h1>الحقيبة</h1>
+        <div class="chip"><span class="coin"></span><b id="bankBag">0</b></div>
+      </div>
+      <div id="bagTabs">
+        <button type="button" data-bag="chars">الشخصيات</button><button type="button" data-bag="shop">متجر الحدث</button><button type="button" data-bag="mine">تذكاراتي</button><button type="button" data-bag="cust">الزباين</button><button type="button" data-bag="ach">الإنجازات</button>
+      </div>
+      <div id="bagList"></div>
     </div>
   </div>
 
@@ -738,6 +791,195 @@ PAL_W.push({top:'#8a5a2b',apron:'#f1e6d0',pocket:'#d9c8a6',hair:'#2a1a12',skin:'
 PAL_B.concat(PAL_W).forEach(function(p){p.cap=true;p.top='#f6f3ec';p.apron='#2a1d18';p.pocket='#3d2a21';p.collar='#ffffff'});
 var PAL_S={top:'#e9dcc3',apron:'#5a3520',pocket:'#7a4a2b',hair:'#2a1a12',skin:'#c99068',collar:'#e9dcc3',female:false,logo:false,pants:'#2b1d17',fez:true,mustache:true};
 
+/* ================= الحقيبة: إسكنات وتذكارات وزباين وإنجازات ================= */
+/* بتتحفظ في مفتاح لوحدها، فـ"ابدأ من الأول" مش بيمسحها */
+var BAG_KEY='diva-bag-v1';
+function loadBag(){
+  var b={skins:[],equip:{},items:[],day:'',streak:0,stats:{},claimed:[]};
+  try{var o=JSON.parse(localStorage.getItem(BAG_KEY)||'null');
+    if(o&&typeof o==='object'){
+      ['skins','items','claimed'].forEach(function(k){if(Array.isArray(o[k]))b[k]=o[k].filter(function(x){return typeof x==='string'})});
+      if(o.equip&&typeof o.equip==='object')b.equip=o.equip;
+      if(o.stats&&typeof o.stats==='object')b.stats=o.stats;
+      if(typeof o.day==='string')b.day=o.day;
+      if(typeof o.streak==='number'&&isFinite(o.streak))b.streak=o.streak;
+    }}catch(e){}
+  return b}
+var BAG=loadBag();
+function saveBag(){try{localStorage.setItem(BAG_KEY,JSON.stringify(BAG))}catch(e){}}
+
+var CHARS=[
+  {k:'diva',name:'ديفا',job:'صاحبة الكافيه',owned:function(){return true}},
+  {k:'bar0',name:'يوسف',job:'باريستا',owned:function(){return save.baristas>0}},
+  {k:'bar1',name:'نور',job:'باريستا',owned:function(){return save.baristas>1}},
+  {k:'bar2',name:'ليلى',job:'باريستا',owned:function(){return save.baristas>2}},
+  {k:'wait0',name:'كريم',job:'ويتر',owned:function(){return save.waiters>0}},
+  {k:'wait1',name:'سلمى',job:'ويتر',owned:function(){return save.waiters>1}},
+  {k:'wait2',name:'مازن',job:'ويتر',owned:function(){return save.waiters>2}},
+  {k:'wait3',name:'ياسين',job:'ويتر',owned:function(){return save.waiters>3}},
+  {k:'sh',name:'ولعة',job:'ركن الشيشة',owned:function(){return save.shHelper>0}},
+  {k:'stew0',name:'صلاح',job:'ستيوارد',owned:function(){return save.stew>0}},
+  {k:'stew1',name:'صباح',job:'ستيوارد',owned:function(){return save.stew>1}}
+];
+/* كل الإسكنات شكل بس. ev = الحدث اللي بتتباع فيه */
+var SKINS=[
+  {id:'x-santa-diva',c:'diva',ev:'xmas',name:'ديفا سانتا',price:500,pal:{top:'#c1121f',pants:'#7d0c15',collar:'#ffffff',belt:'#14100e',trim:'#ffffff',blazer:false,xh:'santa'}},
+  {id:'x-snow-diva',c:'diva',ev:'xmas',name:'ملكة التلج',price:800,pal:{top:'#7ec8f0',pants:'#2f6fa8',collar:'#ffffff',belt:'#dff4ff',trim:'#ffffff',blazer:false,xh:'crown'}}
+];
+CHARS.slice(1).forEach(function(c){
+  SKINS.push({id:'x-elf-'+c.k,c:c.k,ev:'xmas',name:'قزم الكريسماس',price:250,pal:{top:'#1f8a4c',apron:'#c1121f',pocket:'#ffffff',pants:'#14452f',collar:'#e9bf4a',belt:'#14100e',xh:'elf'}})});
+var SOUVENIRS=[
+  {id:'x-minitree',ev:'xmas',ic:'🎄',name:'شجرة صغيرة على البار',price:300},
+  {id:'x-snowman',ev:'xmas',ic:'⛄',name:'رجل تلج جنب الباب',price:450}
+];
+var EVENTS={xmas:{name:'الكريسماس 2026',active:function(){return isXmas()}}};
+function skinById(id){for(var i=0;i<SKINS.length;i++)if(SKINS[i].id===id)return SKINS[i];return null}
+function equipped(k){var s=skinById(BAG.equip[k]);return s&&s.c===k&&BAG.skins.indexOf(s.id)>-1?s:null}
+var SKC={};
+function skinPal(k,base,sk){
+  sk=sk===undefined?equipped(k):sk;if(!sk)return base;
+  var key=k+'|'+sk.id;if(SKC[key])return SKC[key];
+  var p={},i;for(i in base)p[i]=base[i];for(i in sk.pal)p[i]=sk.pal[i];
+  p.tie=null;p.cap=false;p.fez=false;return SKC[key]=p}
+
+/* --- الزباين والإنجازات --- */
+var CUSTOMERS=[
+  {k:'regular',name:'الزبون العادي',hint:'اخدم أي زبون',pal:{top:'#3b82f6',hair:'#2a1a12',skin:'#d9a074',pants:'#2b2b36'}},
+  {k:'party',name:'الشلة',hint:'اخدم زباين جايين مع بعض',pal:{top:'#ec4899',hair:'#6b3f26',skin:'#f1c9a5',pants:'#3a3f55',female:true}},
+  {k:'vip',name:'الـVIP',hint:'مستعجل وبقشيشه ٣ أضعاف',pal:{top:'#d4a72c',hair:'#14100e',skin:'#b97a50',pants:'#23303a',vip:true}},
+  {k:'critic',name:'ناقد الأكل',hint:'بيظهر في آخر كل فصل',pal:{top:'#5b2a86',hair:'#2c2c34',skin:'#f1c9a5',pants:'#2b2b36',crit:true}},
+  {k:'gamer',name:'الجيمر',hint:'محتاج ركن البلايستيشن',pal:{top:'#14b8a6',hair:'#1c1412',skin:'#d9a074',pants:'#40343f'}},
+  {k:'santa',name:'سانتا',hint:'بيزورك في الكريسماس',pal:{top:'#c1121f',hair:'#f4f4f4',skin:'#f1c9a5',pants:'#8f0d18',santa:true}}
+];
+function stat(k){var v=BAG.stats[k];return typeof v==='number'&&isFinite(v)?v:0}
+function bagServed(t){
+  var k=t.ps?'gamer':(t.kind||((t.mates&&t.mates.length)?'party':'regular'));
+  BAG.stats[k]=stat(k)+1;BAG.stats.served=stat('served')+1;saveBag()}
+var ACH=[
+  {id:'a1',name:'أول ١٠ زباين',need:10,now:function(){return stat('served')},pay:100},
+  {id:'a2',name:'٥٠ زبون',need:50,now:function(){return stat('served')},pay:250},
+  {id:'a3',name:'٢٠٠ زبون',need:200,now:function(){return stat('served')},pay:600},
+  {id:'a4',name:'١٠ شيفتات',need:10,now:function(){return stat('shifts')},pay:200},
+  {id:'a5',name:'اخدم سانتا ٣ مرات',need:3,now:function(){return stat('santa')},pay:300},
+  {id:'a6',name:'ارضي ٥ زباين VIP',need:5,now:function(){return stat('vip')},pay:300},
+  {id:'a7',name:'اخدم الناقد',need:1,now:function(){return stat('critic')},pay:300},
+  {id:'a8',name:'٦ طرابيزات في الكافيه',need:6,now:function(){return save.tables},pay:300},
+  {id:'a9',name:'٣ باريستا شغالين',need:3,now:function(){return save.baristas},pay:400}
+];
+function achReady(){return ACH.some(function(a){return BAG.claimed.indexOf(a.id)<0&&a.now()>=a.need})}
+
+/* --- الهدية اليومية (بتوقيت القاهرة) --- */
+var GIFTS=[50,75,100,125,150,200,250];
+function dayKey(off){return new Date(evNow()+7200000-(off||0)*86400000).toISOString().slice(0,10)}
+function giftState(){
+  var today=dayKey(),ok=!BAG.day||today>BAG.day,streak=(BAG.day===dayKey(1))?BAG.streak+1:1;
+  if(!ok)streak=Math.max(1,BAG.streak);
+  return {ok:ok,streak:streak,amount:GIFTS[Math.min(GIFTS.length,streak)-1]}}
+function claimGift(){
+  var g=giftState();if(!g.ok)return 0;
+  BAG.day=dayKey();BAG.streak=g.streak;saveBag();save.coins+=g.amount;persist();return g.amount}
+
+/* --- الشاشة --- */
+var bagTab='chars',PCACHE={};
+function portrait(id,pal,extra){
+  if(!USE3D)return null;
+  if(PCACHE[id]===undefined){try{PCACHE[id]=GFX.portrait(pal,extra)}catch(e){PCACHE[id]=null}}
+  return PCACHE[id]}
+function basePal(k){
+  if(k==='diva')return PAL_M;
+  if(k==='sh')return PAL_S;
+  if(k==='stew0')return PAL_ST;
+  if(k==='stew1')return PAL_SB;
+  if(k.indexOf('bar')===0)return PAL_B[+k.slice(3)];
+  return PAL_W[+k.slice(4)]}
+function charImg(k,sk){return portrait(k+'|'+(sk?sk.id:''),skinPal(k,basePal(k),sk||null))}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function pic(src,emoji){if(src){var i=el('img');i.src=src;i.alt='';return i}return el('span','emo',emoji||'👤')}
+function btn(txt,fn,off){var b=el('button','',txt);b.type='button';b.disabled=!!off;if(fn)b.addEventListener('click',fn);return b}
+function pay(price){
+  if(save.coins<price)return false;
+  save.coins-=price;persist();beep(880,.09,'triangle',.05);return true}
+function applyLooks(){setupStaff();sceneDirty();saveBag()}
+function sceneDirty(){PCACHE={};SKC={}}
+function buySkin(s){if(BAG.skins.indexOf(s.id)>-1||!EVENTS[s.ev].active()||!pay(s.price))return;BAG.skins.push(s.id);BAG.equip[s.c]=s.id;applyLooks();renderBag()}
+function buySouvenir(s){if(BAG.items.indexOf(s.id)>-1||!EVENTS[s.ev].active()||!pay(s.price))return;BAG.items.push(s.id);saveBag();renderBag()}
+function wear(k,id){if(id)BAG.equip[k]=id;else delete BAG.equip[k];applyLooks();renderBag()}
+function openBag(tab){ensureAudio();bagTab=tab||'chars';renderBag();show('bagOv')}
+function renderBag(){
+  $('bankBag').textContent=save.coins;
+  document.querySelectorAll('#bagTabs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-bag')===bagTab)});
+  var list=$('bagList'),top=list.scrollTop;list.innerHTML='';
+  function card(img,title,sub,locked){
+    var c=el('div','bc'+(locked?' locked':''));c.appendChild(img);c.appendChild(el('b','',title));
+    if(sub)c.appendChild(el('small','',sub));list.appendChild(c);return c}
+  function note(t){list.appendChild(el('p','bnote',t))}
+  if(bagTab==='chars'){
+    CHARS.forEach(function(ch){
+      var has=ch.owned(),sk=equipped(ch.k),c=card(pic(charImg(ch.k,sk)),ch.name,ch.job,!has);
+      if(!has){c.appendChild(el('small','lock','🔒 لسه ما اتوظفش'));return}
+      var mine=SKINS.filter(function(s){return s.c===ch.k&&BAG.skins.indexOf(s.id)>-1});
+      if(!mine.length){c.appendChild(el('small','','اللبس العادي'));return}
+      var row=el('div','brow');
+      row.appendChild(btn((sk?'':'✓ ')+'العادي',function(){wear(ch.k,null)},!sk));
+      mine.forEach(function(s){row.appendChild(btn((sk===s?'✓ ':'')+s.name,function(){wear(ch.k,s.id)},sk===s))});
+      c.appendChild(row)});
+  }else if(bagTab==='shop'){
+    var live=SKINS.filter(function(s){return EVENTS[s.ev].active()}),sv=SOUVENIRS.filter(function(s){return EVENTS[s.ev].active()});
+    if(!live.length&&!sv.length){note('مفيش حدث شغال دلوقتي. استنى الحدث الجاي!');return}
+    note('الحاجات دي لحد آخر يوم ٧ يناير بس، واللي تشتريه يفضل معاك. الإسكنات شكل بس.');
+    sv.forEach(function(s){
+      var c=card(pic(null,s.ic),s.name,'ديكور للكافيه'),own=BAG.items.indexOf(s.id)>-1;
+      c.appendChild(own?el('small','tag','اتشترى ✓'):btn('🪙 '+s.price,function(){buySouvenir(s)},save.coins<s.price))});
+    live.forEach(function(s){
+      var ch=CHARS.filter(function(c){return c.k===s.c})[0],has=ch.owned(),own=BAG.skins.indexOf(s.id)>-1;
+      var c=card(pic(charImg(s.c,s)),s.name,ch.name,!has);
+      c.appendChild(own?el('small','tag','اتشترى ✓'):(has?btn('🪙 '+s.price,function(){buySkin(s)},save.coins<s.price):el('small','lock','🔒 وظّف '+ch.name+' الأول')))});
+  }else if(bagTab==='mine'){
+    var any=false;
+    Object.keys(EVENTS).forEach(function(ev){
+      var a=SKINS.filter(function(s){return s.ev===ev&&BAG.skins.indexOf(s.id)>-1}),b=SOUVENIRS.filter(function(s){return s.ev===ev&&BAG.items.indexOf(s.id)>-1});
+      if(!a.length&&!b.length)return;any=true;
+      list.appendChild(el('h3','bhead','🎄 '+EVENTS[ev].name));
+      b.forEach(function(s){card(pic(null,s.ic),s.name,'ظاهر في الكافيه')});
+      a.forEach(function(s){var ch=CHARS.filter(function(c){return c.k===s.c})[0];card(pic(charImg(s.c,s)),s.name,ch.name)})});
+    if(!any)note('لسه مفيش تذكارات. اشتري من متجر الحدث وهتلاقيها هنا.');
+  }else if(bagTab==='cust'){
+    CUSTOMERS.forEach(function(u){
+      var n=stat(u.k),c=card(n?pic(portrait('c-'+u.k,u.pal)):el('span','emo','❓'),n?u.name:'؟؟؟',u.hint,!n);
+      if(n)c.appendChild(el('small','tag','خدمته '+n+' مرة'))});
+  }else{
+    ACH.forEach(function(a){
+      var got=BAG.claimed.indexOf(a.id)>-1,now=Math.min(a.need,a.now()),ready=!got&&now>=a.need;
+      var c=card(el('span','emo',got?'✅':'🏆'),a.name,now+' من '+a.need,!got&&!ready);
+      c.appendChild(got?el('small','tag','استلمتها'):btn((ready?'استلم ':'')+'🪙 '+a.pay,function(){
+        if(BAG.claimed.indexOf(a.id)>-1||a.now()<a.need)return;BAG.claimed.push(a.id);saveBag();save.coins+=a.pay;persist();beep(1175,.14,'triangle',.05);renderBag()},!ready))});
+  }
+  list.scrollTop=top}
+
+/* --- عناصر الشاشة الرئيسية --- */
+var HERO_LINES=['أهلًا بيك في كافيه ديفا!','يلا نفتح الشيفت؟','القهوة جاهزة ☕','إيه رأيك في لبسي؟','الزباين مستنيين!'];
+var heroN=0;
+function homeSide(){
+  var sk=equipped('diva'),img=portrait('hero|'+(sk?sk.id:'')+(XMAS?'x':''),skinPal('diva',PAL_M,sk),{xhat:XMAS,transparent:1});
+  var h=$('heroImg');if(img){h.src=img;h.hidden=false;$('heroEmo').hidden=true}else{h.hidden=true;$('heroEmo').hidden=false}
+  var on=isXmas();$('evCard').hidden=!on;
+  if(on){var d=Math.ceil((EV_END-evNow())/86400000);$('evLeft').textContent=d<=1?'آخر يوم!':'فاضل '+d+' يوم'}
+  $('giftDot').hidden=!giftState().ok;$('achDot').hidden=!achReady()}
+function bindBag(){
+  $('bagBtn').addEventListener('click',function(){openBag('chars')});
+  $('achBtn').addEventListener('click',function(){openBag('ach')});
+  $('evBtn').addEventListener('click',function(){openBag('shop')});
+  $('bagBack').addEventListener('click',goHome);
+  document.querySelectorAll('#bagTabs button').forEach(function(b){b.addEventListener('click',function(){bagTab=b.getAttribute('data-bag');$('bagList').scrollTop=0;renderBag()})});
+  $('giftBtn').addEventListener('click',function(){
+    ensureAudio();var n=claimGift(),g=giftState();
+    if(n){beep(880,.1,'triangle',.05);setTimeout(function(){beep(1320,.15,'triangle',.05)},110);refreshHome();say('🎁 خدت '+n+' عملة! يوم '+g.streak+' ورا بعض')}
+    else say('هديتك الجاية بكرة 😉')});
+  $('hero').addEventListener('click',function(){
+    say(HERO_LINES[heroN++%HERO_LINES.length]);
+    var h=$('hero');h.classList.remove('hop');void h.offsetWidth;h.classList.add('hop')})}
+function say(t){var s=$('heroSay');s.textContent=t;s.hidden=false;clearTimeout(say._t);say._t=setTimeout(function(){s.hidden=true},2600)}
+
 var G={state:'menu',time:90,score:0,tips:0,served:0,lives:3,carry:[],px:240,py:200,face:1,walk:0,moving:false,floaters:[],elapsed:0,spawnAcc:0,shake:0};
 var STAFF=[];
 function mkStaff(role,k,pal,hx,hy){
@@ -745,9 +987,9 @@ function mkStaff(role,k,pal,hx,hy){
 }
 function setupStaff(){
   STAFF=[];var k;
-  for(k=0;k<save.baristas;k++)STAFF.push(mkStaff('bar',k,PAL_B[k],[150,330,240][k],102));
-  for(k=0;k<save.waiters;k++)STAFF.push(mkStaff('wait',k,PAL_W[k],[110,250,370,190][k],162));
-  if(save.shHelper>0&&save.drinks.indexOf(7)>-1)STAFF.push(mkStaff('sh',0,PAL_S,408,180));
+  for(k=0;k<save.baristas;k++)STAFF.push(mkStaff('bar',k,skinPal('bar'+k,PAL_B[k]),[150,330,240][k],102));
+  for(k=0;k<save.waiters;k++)STAFF.push(mkStaff('wait',k,skinPal('wait'+k,PAL_W[k]),[110,250,370,190][k],162));
+  if(save.shHelper>0&&save.drinks.indexOf(7)>-1)STAFF.push(mkStaff('sh',0,skinPal('sh',PAL_S),408,180));
 }
 buildStations();setupStaff();
 /* ---------- audio ---------- */
@@ -895,7 +1137,7 @@ function callOrder(t,again){
 
 /* ---------- screens ---------- */
 function show(which){
-  ['homeOv','setOv','storeOv','endOv','lvOv','howOv','storyOv'].forEach(function(id){$(id).hidden=(id!==which)});
+  ['homeOv','setOv','storeOv','endOv','lvOv','howOv','storyOv','bagOv'].forEach(function(id){$(id).hidden=(id!==which)});
 }
 function hat2d(x,y,k){
   ctx.save();ctx.translate(x,y);ctx.scale(k,k);
@@ -904,9 +1146,7 @@ function hat2d(x,y,k){
 function refreshEvent(){
   var n=isXmas();
   if(n!==XMAS&&G.state!=='play'){XMAS=n;buildStations();setupStaff();fit();if(!$('homeOv').hidden)refreshHome()}
-  var el=$('evNote');
-  if(!el){el=document.createElement('p');el.id='evNote';el.style.cssText='margin:6px auto;padding:4px 12px;border-radius:999px;background:#8f1d2c;border:2px solid #e9bf4a;color:#fff;font-weight:900;font-size:13px;text-align:center;width:fit-content';$('homeNote').parentNode.insertBefore(el,$('homeNote'))}
-  el.textContent='🎄 حدث الكريسماس شغال لحد ٧ يناير';el.hidden=!XMAS}
+  if(!$('homeOv').hidden)homeSide()}
 /* ناخد الوقت من السيرفر عشان تغيير ساعة الموبايل ميرجّعش الحدث؛ أوفلاين بنستخدم آخر فرق محفوظ */
 function syncClock(){
   try{fetch('./manifest.webmanifest?clock='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){
@@ -2359,7 +2599,7 @@ function cup3(B,x,y,z,d,s){
 /* ---------- static scene ---------- */
 function hasD(id){return save.decor.indexOf(id)>-1}
 function sceneKey(){
-  return [XMAS,H,save.tables,save.decor.join(','),save.drinks.join(','),STATIONS.map(function(s){return s.d}).join(','),CAM.w,CAM.h].join('|')}
+  return [XMAS,BAG.items.join(','),H,save.tables,save.decor.join(','),save.drinks.join(','),STATIONS.map(function(s){return s.d}).join(','),CAM.w,CAM.h].join('|')}
 function buildScene(){
   var B=SB;B.reset();B.sink=stash;dropStatics();DEC.length=0;_seed=7;
   var Wd=W*K,Hd=H*K,AT=act().filter(function(t){return !t.ps}),i,j,x,z,dx=DOORX*K;
@@ -2565,6 +2805,8 @@ function buildScene(){
     sph(B,396*K,.14,170*K,.7,.3,.5,'#2f6b6b');sph(B,462*K,.14,170*K,.7,.3,.5,'#2f6b6b');
     cup3(B,sx,.04,sz,7,1.2)}
   if(XMAS)xmasScene(B,Wd,Hd);
+  if(BAG.items.indexOf('x-minitree')>-1){var mx=Wd-.3,mz=2.45;cyl(B,mx,1.12,mz,.22,.14,.22,'#c1121f',CY8);[[.5,.3,1.3],[.38,.28,1.48],[.26,.26,1.66]].forEach(function(l){cyl(B,mx,l[2],mz,l[0],l[1],l[0],'#1f7a3f',cylP(12,.08,1))});sph(B,mx,1.84,mz,.1,.1,.1,'#ffd166',1)}
+  if(BAG.items.indexOf('x-snowman')>-1){var nx=(DOORX+75)*K,nz=Hd-.45;sph(B,nx,.28,nz,.58,.52,.58,'#f7fbff');sph(B,nx,.7,nz,.42,.4,.42,'#f7fbff');sph(B,nx,1.02,nz,.3,.3,.3,'#f7fbff');sph(B,nx-.15,1.03,nz,.14,.06,.06,'#ff8a1f');sph(B,nx-.12,1.09,nz+.06,.05,.05,.05,'#111111');sph(B,nx-.12,1.09,nz-.11,.05,.05,.05,'#111111');cyl(B,nx,.87,nz,.36,.07,.36,'#c1121f',CY12);cyl(B,nx,1.21,nz,.24,.04,.24,'#1c1412',CY12);cyl(B,nx,1.3,nz,.16,.16,.16,'#1c1412',CY12)}
   B.sink(B);stash(B);
 }
 var BULBS=['#ff4d5a','#3ddc84','#ffd166','#5ab0ff'];
@@ -2682,10 +2924,14 @@ function person(B,o){
   else pp(B,BOX,PH,0,-.078,.172,.07,.014,.016,mc);
   if(pal.female||mood==='happy'){pp(B,SPL,PH,-.12,-.04,.15,.06,.04,.02,'#e8786e');pp(B,SPL,PH,.12,-.04,.15,.06,.04,.02,'#e8786e')}
   /* hair / headwear */
-  var hs=o.hs||0,xh=!!(o.xhat||pal.santa);
+  var hs=o.hs||0,hk=pal.xh||((o.xhat||pal.santa)?'santa':''),xh=!!hk;
+  if(pal.belt){pp(B,BOX,PU,0,1.0,.16,.47,.08,.03,pal.belt);pp(B,BOX,PU,0,1.0,.18,.1,.09,.02,'#e9bf4a')}
+  if(pal.trim){pp(B,CY12,PU,0,.9,0,.49,.08,.33,pal.trim);pp(B,CY12,PU,0,1.47,0,.3,.07,.24,pal.trim)}
   if(pal.santa){pp(B,SPL,PH,0,-.17,.11,.3,.26,.18,'#ffffff');pp(B,SPL,PH,-.06,-.062,.19,.11,.05,.05,'#ffffff',0,.3);pp(B,SPL,PH,.06,-.062,.19,.11,.05,.05,'#ffffff',0,-.3);
     pp(B,BOX,PU,0,1.0,.155,.47,.08,.03,'#14100e');pp(B,BOX,PU,0,1.0,.175,.1,.09,.02,'#e9bf4a');pp(B,BOX,PU,0,1.22,.16,.08,.34,.02,'#ffffff')}
-  if(xh){pp(B,CY12,PH,0,.17,-.02,.44,.09,.44,'#ffffff');pp(B,cylP(10,.12,1),PH,.03,.33,-.03,.38,.28,.38,'#d7263d',0,-.22);pp(B,SPL,PH,.11,.48,-.03,.12,.12,.12,'#ffffff')}
+  if(hk==='santa'){pp(B,CY12,PH,0,.17,-.02,.44,.09,.44,'#ffffff');pp(B,cylP(10,.12,1),PH,.03,.33,-.03,.38,.28,.38,'#d7263d',0,-.22);pp(B,SPL,PH,.11,.48,-.03,.12,.12,.12,'#ffffff')}
+  else if(hk==='elf'){pp(B,CY12,PH,0,.17,-.02,.44,.08,.44,'#c1121f');pp(B,cylP(10,.08,1),PH,.02,.36,-.03,.38,.34,.38,'#1f8a4c',0,-.15);pp(B,SPL,PH,.08,.54,-.03,.1,.1,.1,'#e9bf4a')}
+  else if(hk==='crown'){pp(B,CY12,PH,0,.21,0,.3,.07,.3,'#dff4ff',0,0,.4);for(i=-2;i<=2;i++)pp(B,cylP(10,.08,1),PH,i*.065,.31-Math.abs(i)*.025,.1-Math.abs(i)*.025,.06,.18-Math.abs(i)*.03,.06,'#bfe9ff',0,0,.6);pp(B,SPL,PH,0,.23,.15,.06,.07,.04,'#3f8fd0',0,0,.8)}
   if(!pal.fez&&!o.hat){
     if(pal.cap&&!xh){pp(B,CY12,PH,0,.22,-.01,.34,.13,.34,'#fbfaf5');pp(B,HEAD,PH,0,.3,-.02,.4,.17,.4,'#ffffff')}
     pp(B,HEAD,PH,0,.06,-.04,.415,.4,.415,pal.hair);
@@ -2720,7 +2966,7 @@ function dynamic(B){
   /* manager */
   var px=G.px*K,pz=G.py*K,yaw=faceOf(G,px,pz);
   var carry=G.carry.map(function(it){return it.d});
-  person(B,{x:px,z:pz,yaw:yaw,walk:G.walk,moving:G._mv,pal:PAL_M,sc:1,tray:carry,xhat:XMAS});SHD.push([px,pz,1]);
+  person(B,{x:px,z:pz,yaw:yaw,walk:G.walk,moving:G._mv,pal:skinPal('diva',PAL_M),sc:1,tray:carry,xhat:XMAS});SHD.push([px,pz,1]);
   if(G.state==='play'){var bb=Math.sin(TT*3.3)*.06;mI(PM);tr(PM,px,2.32+bb,pz);rx(PM,Math.PI);sc(PM,.2,.26,.2);B.prim(CYTAP,PM,1,.82,.4,1,0,.7)}
   /* staff */
   STAFF.forEach(function(s){
@@ -2975,6 +3221,19 @@ function pointer(e){
   if(!hit){var tp=rayPlane(sp.x,sp.y,.82);
     if(tp)act().forEach(function(t){if(!hit&&Math.hypot(tp.x-t.x,tp.y-t.y)<52&&nearTable(t)){hit=true;serveTable(t);ptr=null}})}}
 
+/* صورة شخصية بنفس موديل اللعبة */
+function portrait(pal,extra){
+  if(!ready||lost)return null;
+  extra=extra||{};
+  var c=$('gl'),w=c.width,h=c.height;c.width=220;c.height=280;
+  var V=new Float32Array(16),Pm=new Float32Array(16),M=new Float32Array(16);
+  lookAt(V,1.1,1.75,4.9,0,1.16,0);persp(Pm,.57,220/280,.5,30);mMul(M,Pm,V);
+  gl.viewport(0,0,220,280);gl.clearColor(.29,.18,.12,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniformMatrix4fv(UL.vp,false,M);gl.disable(gl.BLEND);gl.depthMask(true);gl.uniform1f(UL.use,0);
+  DB.reset();DB.sink=flushDyn;person(DB,{x:0,z:0,yaw:.1,walk:0,moving:false,pal:pal,sc:1,xhat:extra.xhat});flushDyn(DB);
+  var url=c.toDataURL('image/png');
+  c.width=w;c.height=h;gl.viewport(0,0,w,h);
+  return url}
 /* ---------- public API ---------- */
 function init(){
   try{
@@ -2994,7 +3253,7 @@ function init(){
     setTimeout(rp,2500);setTimeout(rp,8000);
     return true;
   }catch(e){try{console.error(e)}catch(_){}ready=false;return false}}
-return {init:init,fit:fit3D,render:render,toLogical:toLogical,pointer:pointer,yaw:CAMY,ok:function(){return ready&&!lost}};
+return {init:init,portrait:portrait,fit:fit3D,render:render,toLogical:toLogical,pointer:pointer,yaw:CAMY,ok:function(){return ready&&!lost}};
 })();
 
 var USE3D=false;
@@ -3163,6 +3422,7 @@ function decorate(t,n){
 function tipK(t){return (LP.rk?LP.rk.tip:1)*(t.kind==='vip'?3:(t.kind==='critic'?5:(t.kind==='party'?1.5:1)))}
 var SANTA_GIFT=50;
 function onServed(t,tip){
+  bagServed(t);
   if(t.kind==='santa'){
     if(t.pat/t.patMax>=.5){G.tips+=SANTA_GIFT;G.score+=SANTA_GIFT;floater(t.x,t.y-70,'+'+SANTA_GIFT+' 🎁 هدية','#d7263d');banner('🎅 سانتا فرحان! هدية '+SANTA_GIFT,'#d7263d')}
     else banner('🎅 سانتا: المرة الجاية أسرع عشان الهدية','#d7263d')}
@@ -3194,7 +3454,7 @@ function campaignResult(reason){
   for(var k=L0+1;k<=L1;k++)res.unl=res.unl.concat(unlocksAt(k));
   res.lvBefore=L0;res.lvAfter=L1;persist();return res}
 function finish(reason){
-  G.state='over';stopVoice();setPlayUI(false);
+  G.state='over';stopVoice();setPlayUI(false);BAG.stats.shifts=stat('shifts')+1;saveBag();
   var bn=$('banner');if(bn)bn.classList.remove('on');
   var res=campaignResult(reason);renderEnd(res);show('endOv');
   beep(res.win?660:300,.4,'triangle')}
@@ -3312,8 +3572,8 @@ function cleanInit(){
   act().forEach(function(t){t.dirty=false;t.dcups=null;t.cl=0});
   TABLES.forEach(function(t){t.dirty=false;t.dcups=null;t.cl=0});
   STWS=[];
-  if(save.stew>0)STWS.push(mkStew('صلاح',PAL_ST,W-50));
-  if(save.stew>1)STWS.push(mkStew('صباح',PAL_SB,50))}
+  if(save.stew>0)STWS.push(mkStew('صلاح',skinPal('stew0',PAL_ST),W-50));
+  if(save.stew>1)STWS.push(mkStew('صباح',skinPal('stew1',PAL_SB),50))}
 function mkStew(name,pal,x){return {name:name,pal:pal,x:x,y:162,home:[x,162],face:1,walk:0,moving:false,tray:[],ph:'idle',route:null,job:null,n:0,t:0,sc:1,en:100,ex:false,boost:0,cd:0,role:'stew'}}
 function avgRs(){var r=G.rs;if(!r||!r.sw)return {sw:0};return {sw:r.sw,q:r.q/r.sw,s:r.s/r.sw,c:r.c/r.sw,worst:r.worst,best:r.best}}
 function shiftRating(){var r=G.rs;return r&&r.sw>0?r.ss/r.sw:0}
@@ -3398,7 +3658,8 @@ function frame(now){
   render();
   requestAnimationFrame(frame);
 }
-fit();refreshHome();show('homeOv');
+bindBag();fit();refreshHome();show('homeOv');
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(homeSide);
 syncClock();setInterval(refreshEvent,60000);
 requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
@@ -3425,7 +3686,7 @@ if('serviceWorker' in navigator){
   });
 }
 
-window.__dbg={get STWS(){return STWS},get SPILLS(){return SPILLS},get USE3D(){return USE3D},GFX:GFX,get LP(){return LP},get CFG(){return CFG},cafeLevel:cafeLevel,levelDef:levelDef,startLevel:startLevel,startFree:startFree,openLevels:openLevels,finish:finish,get WALKERS(){return WALKERS},settings:settings,JOY:JOY,fit:fit,get H(){return H},doAction:doAction,actionCtx:actionCtx,G:G,get save(){return save},set save(v){save=v},TABLES:TABLES,get PSEATS(){return PSEATS},get STAFF(){return STAFF},get SLOTS(){return SLOTS},start:start,goHome:goHome,persist:persist,setPlayUI:setPlayUI,params:function(){return P}};
+window.__dbg={get STWS(){return STWS},get SPILLS(){return SPILLS},get USE3D(){return USE3D},GFX:GFX,get LP(){return LP},get CFG(){return CFG},cafeLevel:cafeLevel,levelDef:levelDef,startLevel:startLevel,startFree:startFree,openLevels:openLevels,finish:finish,get WALKERS(){return WALKERS},settings:settings,JOY:JOY,fit:fit,get H(){return H},doAction:doAction,actionCtx:actionCtx,G:G,get save(){return save},set save(v){save=v},TABLES:TABLES,get PSEATS(){return PSEATS},get STAFF(){return STAFF},get SLOTS(){return SLOTS},start:start,goHome:goHome,openBag:openBag,get BAG(){return BAG},persist:persist,setPlayUI:setPlayUI,params:function(){return P}};
 })();
 </script>
 </body>
