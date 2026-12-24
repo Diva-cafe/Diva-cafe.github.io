@@ -1,5 +1,5 @@
 /* DIVA CAFE service worker — scoped cache and safe upgrades. */
-const VERSION = 'v27-sign';
+const VERSION = 'v28-hero';
 const CACHE = 'diva-cafe-' + VERSION;
 const CACHE_PREFIX = 'diva-cafe-';
 const CORE = [
@@ -12,7 +12,8 @@ const CORE = [
   './diva-apple-180.png',
   './diva-fav-32.png',
   './echo-logo.png',
-  './story.jpg'
+  './story.jpg',
+  './diva-hero.png'
 ];
 
 self.addEventListener('install', (event) => {
