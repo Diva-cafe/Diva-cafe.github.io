@@ -870,21 +870,21 @@ var CHARS=[
 ];
 /* كل الإسكنات شكل بس. ev = الحدث اللي بتتباع فيه */
 var SKINS=[
-  {id:'x-santa-diva',c:'diva',ev:'xmas',name:'ديفا سانتا',price:150,pal:{top:'#c1121f',pants:'#7d0c15',collar:'#ffffff',belt:'#14100e',trim:'#ffffff',blazer:false,xh:'santa'}},
-  {id:'x-snow-diva',c:'diva',ev:'xmas',name:'ملكة التلج',price:250,pal:{top:'#7ec8f0',pants:'#2f6fa8',collar:'#ffffff',belt:'#dff4ff',trim:'#ffffff',blazer:false,xh:'crown'}},
-  {id:'x-antlers-diva',c:'diva',ev:'xmas',name:'قرون الرنة',price:90,pal:{xh:'antlers'}},
-  {id:'x-scarf-diva',c:'diva',ev:'xmas',name:'كوفية الشتا',price:70,pal:{scarf:'#c1121f'}},
-  {id:'x-gold-diva',c:'diva',ev:'xmas',name:'الفستان الدهبي',price:450,rare:true,pal:{top:'#d4a72c',pants:'#8a6a12',collar:'#fff3b0',belt:'#fff3b0',trim:'#fff3b0',blazer:false,xh:'crown'}},
+  {id:'x-santa-diva',c:'diva',ev:'xmas',name:'ديفا سانتا',price:500,pal:{top:'#c1121f',pants:'#7d0c15',collar:'#ffffff',belt:'#14100e',trim:'#ffffff',blazer:false,xh:'santa'}},
+  {id:'x-snow-diva',c:'diva',ev:'xmas',name:'ملكة التلج',price:900,req:{need:60,text:'اخدم ضيوف كريسماس',now:function(){return num(BAG.ev.tc,'special')}},pal:{top:'#7ec8f0',pants:'#2f6fa8',collar:'#ffffff',belt:'#dff4ff',trim:'#ffffff',blazer:false,xh:'crown'}},
+  {id:'x-antlers-diva',c:'diva',ev:'xmas',name:'قرون الرنة',price:300,pal:{xh:'antlers'}},
+  {id:'x-scarf-diva',c:'diva',ev:'xmas',name:'كوفية الشتا',price:200,pal:{scarf:'#c1121f'}},
+  {id:'x-gold-diva',c:'diva',ev:'xmas',name:'الفستان الدهبي',price:2500,rare:true,req:{need:7,text:'افتح صندوق سانتا (أيام)',now:function(){return BAG.ev.got.filter(function(x){return x.indexOf('c:')===0}).length}},pal:{top:'#d4a72c',pants:'#8a6a12',collar:'#fff3b0',belt:'#fff3b0',trim:'#fff3b0',blazer:false,xh:'crown'}},
   {id:'x-queen-diva',c:'diva',ev:'xmas',name:'أميرة الأقزام',excl:true,pal:{top:'#1f8a4c',pants:'#14452f',collar:'#e9bf4a',belt:'#c1121f',trim:'#e9bf4a',blazer:false,xh:'elf',scarf:'#c1121f'}}
 ];
 CHARS.slice(1).forEach(function(c){
-  SKINS.push({id:'x-elf-'+c.k,c:c.k,ev:'xmas',name:'قزم الكريسماس',price:80,pal:{top:'#1f8a4c',apron:'#c1121f',pocket:'#ffffff',pants:'#14452f',collar:'#e9bf4a',belt:'#14100e',xh:'elf'}})});
+  SKINS.push({id:'x-elf-'+c.k,c:c.k,ev:'xmas',name:'قزم الكريسماس',price:220,pal:{top:'#1f8a4c',apron:'#c1121f',pocket:'#ffffff',pants:'#14452f',collar:'#e9bf4a',belt:'#14100e',xh:'elf'}})});
 var SOUVENIRS=[
-  {id:'x-minitree',ev:'xmas',ic:'🎄',name:'شجرة صغيرة على البار',price:60},
-  {id:'x-snowman',ev:'xmas',ic:'⛄',name:'رجل تلج جنب الباب',price:100},
-  {id:'x-gifts',ev:'xmas',ic:'🎁',name:'كومة هدايا',price:120},
-  {id:'x-arch',ev:'xmas',ic:'✨',name:'ممر أنوار عند الباب',price:200},
-  {id:'x-star',ev:'xmas',ic:'🌟',name:'النجمة الدهبية للشجرة',price:400,rare:true},
+  {id:'x-minitree',ev:'xmas',ic:'🎄',name:'شجرة صغيرة على البار',price:150},
+  {id:'x-snowman',ev:'xmas',ic:'⛄',name:'رجل تلج جنب الباب',price:300},
+  {id:'x-gifts',ev:'xmas',ic:'🎁',name:'كومة هدايا',price:350},
+  {id:'x-arch',ev:'xmas',ic:'✨',name:'ممر أنوار عند الباب',price:600},
+  {id:'x-star',ev:'xmas',ic:'🌟',name:'النجمة الدهبية للشجرة',price:1200,rare:true},
   {id:'x-goldbell',ev:'xmas',ic:'🔔',name:'جرس الكريسماس الدهبي',excl:true}
 ];
 var EVENTS={xmas:{name:'الكريسماس 2026',active:function(){return isXmas()}}};
@@ -962,7 +962,8 @@ function sceneDirty(){PCACHE={};SKC={}}
 function payF(price){
   if(!(price>0)||BAG.flakes<price)return false;
   BAG.flakes-=price;beep(1175,.12,'triangle',.05);return true}
-function buySkin(s){if(s.excl||BAG.skins.indexOf(s.id)>-1||!EVENTS[s.ev].active()||!payF(s.price))return;BAG.skins.push(s.id);BAG.equip[s.c]=s.id;applyLooks();renderBag()}
+function reqOk(s){return !s.req||s.req.now()>=s.req.need}
+function buySkin(s){if(s.excl||!reqOk(s)||BAG.skins.indexOf(s.id)>-1||!EVENTS[s.ev].active()||!payF(s.price))return;BAG.skins.push(s.id);BAG.equip[s.c]=s.id;applyLooks();renderBag()}
 function buySouvenir(s){if(s.excl||BAG.items.indexOf(s.id)>-1||!EVENTS[s.ev].active()||!payF(s.price))return;BAG.items.push(s.id);saveBag();renderBag()}
 function wear(k,id){if(id)BAG.equip[k]=id;else delete BAG.equip[k];applyLooks();renderBag()}
 function openBag(tab){ensureAudio();bagTab=tab||'chars';renderBag();show('bagOv')}
@@ -997,7 +998,8 @@ function renderBag(){
     live.forEach(function(s){
       var ch=CHARS.filter(function(c){return c.k===s.c})[0],has=ch.owned(),own=BAG.skins.indexOf(s.id)>-1;
       var c=card(pic(charImg(s.c,s)),s.name,ch.name,!has);if(s.rare)c.appendChild(el('small','rare','⭐ نادر'));
-      c.appendChild(own?el('small','tag','اتشترى ✓'):(has?btn('❄ '+s.price,function(){buySkin(s)},BAG.flakes<s.price):el('small','lock','🔒 وظّف '+ch.name+' الأول')))});
+      if(s.req&&!own&&has&&!reqOk(s))c.appendChild(el('small','lock','🔒 '+s.req.text+': '+s.req.now()+' من '+s.req.need));
+      c.appendChild(own?el('small','tag','اتشترى ✓'):(has?btn('❄ '+s.price,function(){buySkin(s)},BAG.flakes<s.price||!reqOk(s)):el('small','lock','🔒 وظّف '+ch.name+' الأول')))});
   }else if(bagTab==='mis'){
     var sec=function(title,l){
       list.appendChild(el('h3','bhead',title));
@@ -1101,8 +1103,8 @@ function mainList(){
     mis('m:1','البداية: قدّم ١٠ منتجات كريسماس',10,t('treats'),30),
     mis('m:2','اتعرّف على الأربع ضيوف',4,function(){return ['santa','elf','snowman','reindeer'].filter(function(k){return num(E.tc,'k_'+k)>0}).length},80),
     mis('m:3','قدّم ١٠٠ منتج كريسماس',100,t('treats'),100),
-    mis('m:4','اخدم ٤٠ ضيف كريسماس',40,t('special'),100,'x-goldbell'),
-    mis('m:5','بطلة الكريسماس: اخدم ٣٠٠ زبون',300,t('served'),150,'x-queen-diva')]}
+    mis('m:4','اخدم ١٠٠ ضيف كريسماس',100,t('special'),100,'x-goldbell'),
+    mis('m:5','بطلة الكريسماس: اخدم ٦٠٠ زبون',600,t('served'),150,'x-queen-diva')]}
 function claim(m){
   var g=BAG.ev.got;if(g.indexOf(m.id)>-1||m.now()<m.need)return false;
   g.push(m.id);addFlakes(m.flakes);
