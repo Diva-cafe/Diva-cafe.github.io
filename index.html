@@ -151,36 +151,43 @@ body:not(.inplay) #hud{display:none}
   .item{padding:8px}
 }
 /* home */
-#homeOv{background:linear-gradient(270deg,rgba(18,10,6,.97) 0%,rgba(18,10,6,.9) 30%,rgba(18,10,6,.45) 52%,rgba(18,10,6,0) 70%);justify-content:flex-start;padding:10px 18px}
-.hpanel{width:min(370px,46%);min-width:290px;display:flex;flex-direction:column;gap:7px;direction:rtl;max-height:100%;overflow:auto;margin:auto 0;padding:2px 2px}
-.logo{display:flex;align-items:center;gap:10px}
-.logo h1{font-family:var(--display);font-weight:400;font-size:46px;line-height:1;margin:0;color:var(--gold);text-shadow:0 3px 0 #5a3a0c,0 6px 18px rgba(0,0,0,.5)}
-.logo small{display:block;font-size:13px;opacity:.8;letter-spacing:.5px;margin-top:2px}
-.logo svg{flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
-.repbox{background:rgba(246,237,224,.1);border:1px solid rgba(212,167,44,.45);border-radius:14px;padding:5px 12px}
-.reprow{display:flex;align-items:center;gap:8px;font-weight:900}
-.reprow small{font-size:12px;opacity:.8}
-.reprow b{font-size:20px;color:#ffd166}
-.reprow em{font-style:normal;font-size:12px;margin-inline-start:auto}
-.repstars{position:relative;display:inline-block;direction:ltr;font-size:18px;line-height:1;color:rgba(255,255,255,.2);white-space:nowrap}
-.repstars i{position:absolute;left:0;top:0;overflow:hidden;font-style:normal;color:#ffd166}
-.repbox p{margin:2px 0 0;font-size:11.5px;line-height:1.4;opacity:.8}
-.chips{display:flex;gap:6px}
-.chip{display:flex;align-items:center;gap:6px;background:rgba(246,237,224,.1);border:1px solid rgba(212,167,44,.35);border-radius:999px;padding:3px 10px;font-weight:900;font-size:14px;white-space:nowrap;color:var(--cream)}
+#homeOv{display:grid;align-items:stretch;grid-template-columns:76px minmax(0,1fr) 76px;grid-template-rows:auto minmax(0,1fr) auto;gap:4px 10px;padding:8px 12px;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,rgba(25,14,8,.25),rgba(25,14,8,.75));direction:rtl}
+.htop{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:8px}
+.hgroup{display:flex;gap:6px}.hgroup.end{justify-content:flex-end}
+.htitle{font-family:var(--display);font-weight:400;font-size:38px;line-height:1.15;margin:0;color:var(--gold);text-shadow:0 3px 0 #5a3a0c,0 6px 18px rgba(0,0,0,.6);white-space:nowrap}
+.chip{display:flex;align-items:center;gap:6px;background:rgba(30,18,12,.9);border:2px solid #8a6a1f;border-radius:999px;padding:3px 10px;font-weight:900;font-size:13px;white-space:nowrap;color:var(--cream);min-height:28px}
 .chip b{font-variant-numeric:tabular-nums}
-.lvchip{flex:1;min-width:0;flex-direction:column;align-items:stretch;gap:2px;border-radius:12px;padding:3px 10px 5px}
+.lvchip{flex-direction:column;align-items:stretch;justify-content:center;gap:2px;font-size:12px}
 .lvchip i,.xpbar{display:block;height:6px;border-radius:3px;background:rgba(0,0,0,.4);overflow:hidden}
 .lvchip i u,.xpbar u{display:block;height:100%;width:0;background:linear-gradient(90deg,#9c740f,#ffd166);border-radius:3px;text-decoration:none;transition:width .8s}
-.hpanel button{min-width:0;font-size:16px;padding:9px 10px}
-.hpanel button.alt{color:var(--gold);border:2px solid rgba(212,167,44,.55);background:rgba(246,237,224,.06)}
-.hpanel .bigbtn{font-family:var(--display);font-weight:400;font-size:26px;padding:8px 10px;background:linear-gradient(180deg,#ffd166,#d4a72c 55%,#a77c14);color:#2a1a05;border:0;box-shadow:0 5px 0 #6b4d0a,0 10px 24px rgba(0,0,0,.45);border-radius:14px}
-.hpanel .bigbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #6b4d0a}
-.hrow{display:flex;gap:7px}.hrow button{flex:1}
-.hpanel .stats{margin:0;font-size:12px;text-align:center;opacity:.65}
-.hpanel .lock{text-align:center;margin:0}
+.repbox b{color:#ffd166}.repbox em{font-style:normal;font-size:12px}
+.repstars{position:relative;display:inline-block;direction:ltr;font-size:14px;line-height:1;color:rgba(255,255,255,.2);white-space:nowrap}
+.repstars i{position:absolute;left:0;top:0;overflow:hidden;font-style:normal;color:#ffd166}
+.hcol{display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:0}
+.hcol.right{grid-column:1;grid-row:2}.hcol.left{grid-column:3;grid-row:2}
+#homeOv .hbtn{position:relative;min-width:0;width:76px;flex:0 1 62px;min-height:44px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11.5px;font-weight:900;border-radius:16px;background:rgba(30,18,12,.92);border:2px solid #b38a24;color:#fff}
+.ic2{width:24px;height:24px;flex:none}
+#evCard #evBtn{background:linear-gradient(180deg,#8f1d2c,#5c101b);border-color:#ffd45e;height:62px}
+#evCard{display:flex;flex:0 1 62px;min-height:44px}#evCard #evBtn{height:100%}
+#evLeft{font-size:11.5px}
+.hstage{grid-column:2;grid-row:2;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:0}
+#homeOv #hero{flex:1;min-height:0;min-width:0;width:200px;position:relative;padding:0;margin:4px 0 14px;background:none;border:0;box-shadow:none;display:flex;align-items:center;justify-content:center;z-index:1}
+#hero img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:100%;aspect-ratio:2/3;object-fit:cover;border-radius:999px 999px 18px 18px;border:3px solid #ffd45e;box-sizing:border-box;background:#4a2e1f}
+#hero span{font-size:80px;line-height:1}
+#hero.hop{animation:hop .5s}@keyframes hop{40%{transform:translateY(-12px)}}
+.pod{position:absolute;bottom:18px;width:180px;height:34px;border-radius:50%;background:#8a6a1f;border:3px solid #ffd45e;box-sizing:border-box;box-shadow:0 0 30px 8px rgba(255,200,80,.35)}
+#heroSay{position:absolute;top:8px;left:calc(50% + 60px);max-width:150px;margin:0;padding:6px 10px;border-radius:12px;background:#fff;color:#2a170e;font-weight:900;font-size:12px;text-align:center;z-index:2}
+#repTip{margin:2px 0 0;min-height:16px;font-size:11px;line-height:1.4;text-align:center;color:#f6ede0;text-shadow:0 1px 3px #000;z-index:1}
+.hnav{align-self:end;grid-column:1/-1;grid-row:3;display:flex;align-items:center;justify-content:center;gap:4px;width:100%;max-width:700px;justify-self:center;margin-top:8px;padding:0 8px;height:58px;box-sizing:border-box;position:relative;z-index:2;border-radius:20px;background:rgba(30,18,12,.96);border:2px solid #8a6a1f}
+#homeOv .hnb{position:relative;flex:1;min-width:0;height:52px;padding:0;background:none;border:0;box-shadow:none;color:#f3e3c3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;font-weight:900}
+#homeOv #startBtn{flex:0 0 200px;min-width:0;height:66px;margin-top:-10px;padding:0;border-radius:22px;border:3px solid #fff0b8;background:linear-gradient(180deg,#ffd166,#d4a72c);box-shadow:0 5px 0 #6b4d0a,0 10px 24px rgba(0,0,0,.45);color:#2a1a05;font-family:var(--display);font-weight:400;font-size:28px}
+#homeOv #startBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #6b4d0a}
+#homeNote{display:none}
+@media (max-width:700px){.htitle{font-size:28px}.chip{font-size:11px;padding:2px 7px;gap:4px}.repbox .repstars{display:none}#homeOv #startBtn{flex-basis:160px;font-size:24px}}
+.setextra{margin:8px 0}.setextra .stats{margin:0 0 6px;font-size:12px;opacity:.75}
 .foot{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
-.hpanel .foot button{font-size:12px;padding:4px 10px;opacity:.7;border-width:1px}
-#iosHint{font-size:12px;margin:0;text-align:center}
+#iosHint{font-size:12px;margin:4px 0;text-align:center}
+.setextra .copy{margin:4px 0 0;font-size:11px;opacity:.6;direction:ltr}
 /* levels */
 .overlay.lv{background:radial-gradient(ellipse at 50% 30%,#3a2418,#150b07);padding:8px 14px}
 .lvwrap{width:100%;max-width:900px;height:100%;display:flex;flex-direction:column;gap:6px;margin:0 auto;direction:rtl}
@@ -248,13 +255,10 @@ body:not(.inplay) #hud{display:none}
 .btnrow button{min-width:0;flex:1;font-size:14px;padding:8px 8px}
 #nextBtn{flex-basis:100%;font-family:var(--display);font-weight:400;font-size:22px;background:linear-gradient(180deg,#2fbf8a,#1b8a5f);color:#fff;box-shadow:0 4px 0 #0f5a3d}
 @media (max-height:420px){
-  .logo h1{font-size:38px}.logo svg{width:42px;height:42px}
-  .hpanel{gap:5px}.hpanel button{padding:6px 8px;font-size:14px}.hpanel .bigbtn{font-size:22px}
   .lvdet h2{font-size:22px}.node .n{font-size:24px}
   .stars{font-size:32px;min-height:34px}.endl .big{font-size:38px}
 }
 
-.hpanel .copy{margin:0;text-align:center;font-size:11px;opacity:.5;direction:ltr}
 /* ===== v4: wooden HUD and controls ===== */
 body.inplay{background:#2b1a10}
 body.inplay #hud{background:linear-gradient(180deg,#7a4a28,#5a3219 60%,#48260f);border:2px solid #c9974e;border-radius:14px;padding:3px 12px;box-shadow:inset 0 1px 0 rgba(255,230,180,.3),0 3px 8px rgba(0,0,0,.45)}
@@ -299,19 +303,8 @@ body.full #banner{top:18%}
 @media (max-width:760px){body.full #hud small{font-size:11px}body.full #hud b{font-size:17px}body.full #hud .ic{width:17px;height:17px}body.full #hud .ic.wide{width:21px}body.full #hud .cell{gap:3px}body.full #hearts{font-size:17px}body.full #hud .tcap{padding-left:10px}body.full #hud .qcap{padding-right:8px}body.full #quitBtn{padding:3px 10px;font-size:14px}}
 
 /* ===== الحقيبة وأيقونات الرئيسية ===== */
-#side{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:2;direction:rtl}
-#side button{position:relative;min-width:0;width:66px;padding:4px 2px;font-size:11px;display:flex;flex-direction:column;align-items:center;border-radius:12px;background:rgba(28,20,18,.9);color:var(--cream);border:2px solid rgba(212,167,44,.6)}
-#side button span{font-size:22px;line-height:1.2}
 .dot{position:absolute;top:-3px;right:-3px;width:13px;height:13px;border-radius:50%;background:#e5383b;border:2px solid #fff}
 .dot[hidden],#evCard[hidden],#heroSay[hidden],#heroImg[hidden],#heroEmo[hidden]{display:none}
-#evCard{position:absolute;left:84px;top:8px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 12px;border-radius:14px;background:linear-gradient(180deg,#8f1d2c,#5c101b);border:2px solid #e9bf4a;color:#fff;direction:rtl;z-index:2}
-#evCard b{font-size:13px}#evCard small{font-size:11px;opacity:.85}
-#evCard button{min-width:0;font-size:12px;padding:3px 12px;border-radius:8px}
-#heroBox{position:absolute;left:8px;bottom:8px;display:flex;align-items:flex-end;gap:6px;z-index:2;direction:ltr}
-#hero{order:-1;min-width:0;width:96px;padding:0 0 3px;background:#4a2e1f;border:2px solid #e9bf4a;border-radius:16px;overflow:hidden;color:var(--cream);display:flex;flex-direction:column;align-items:center}
-#hero img{width:100%;display:block}#hero span{font-size:48px}#hero b{font-size:13px}
-#hero.hop{animation:hop .5s}@keyframes hop{40%{transform:translateY(-12px)}}
-#heroSay{max-width:170px;margin:0 0 40px;padding:6px 10px;border-radius:12px;background:#fff;color:#2a170e;font-weight:900;font-size:12px;direction:rtl;text-align:center}
 #bagOv{background:rgba(18,10,6,.97);padding:8px 10px}
 .bagwrap{width:100%;max-width:860px;height:100%;display:flex;flex-direction:column;gap:6px;direction:rtl}
 .bagtop{display:flex;align-items:center;gap:10px}.bagtop h1{flex:1;margin:0;font-family:var(--display);font-weight:400;font-size:24px;color:var(--gold)}
@@ -366,46 +359,41 @@ s.addEventListener('click',hide)})();
 
 <!-- الرئيسية -->
   <div class="overlay" id="homeOv">
-    <div id="side">
-      <button id="bagBtn" type="button"><span>🎒</span>الحقيبة</button>
-      <button id="giftBtn" type="button"><span>🎁</span>الهدية<i class="dot" id="giftDot" hidden></i></button>
-      <button id="achBtn" type="button"><span>🏆</span>الإنجازات<i class="dot" id="achDot" hidden></i></button>
-    </div>
-    <div id="evCard" hidden><b>🎄 حدث الكريسماس</b><small id="evLeft"></small><button id="evBtn" type="button">متجر الحدث</button></div>
-    <div id="heroBox"><p id="heroSay" hidden></p><button id="hero" type="button" aria-label="ديفا"><img id="heroImg" alt="ديفا" hidden><span id="heroEmo">👩‍🍳</span><b>ديفا</b></button></div>
-    <div class="hpanel">
-      <div class="logo">
-        <svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true">
-          <path d="M21 4c-5 5 5 7 0 14M32 2c-5 6 5 8 0 16M43 4c-5 5 5 7 0 14" stroke="#f6ede0" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".75"/>
-          <path d="M10 26h40v9a17 17 0 0 1-17 17h-6a17 17 0 0 1-17-17z" fill="#d4a72c"/>
-          <path d="M50 29h3.5a6.5 6.5 0 0 1 0 13H49" fill="none" stroke="#d4a72c" stroke-width="4.2"/>
-          <ellipse cx="30" cy="26" rx="20" ry="3.8" fill="#6b3f26"/>
-          <path d="M16 32h6v8a8 8 0 0 1-6-4z" fill="#fff" opacity=".18"/>
-          <rect x="8" y="53" width="44" height="5" rx="2.5" fill="#9c740f"/>
-        </svg>
-        <div><h1>كافيه Diva</h1><small>أدِر · اخدم · كبّر</small></div>
-      </div>
-      <div class="chips">
+    <div class="htop">
+      <div class="hgroup">
         <div class="chip lvchip"><b id="homeLv">مستوى الكافيه 1</b><i><u id="homeXp"></u></i></div>
+        <div class="chip repbox"><span class="repstars">★★★★★<i id="repFill">★★★★★</i></span><b id="repNum">3.5</b><em id="repWord"></em></div>
+      </div>
+      <h1 class="htitle">كافيه Diva</h1>
+      <div class="hgroup end">
         <div class="chip"><span class="coin"></span><b id="bankHome">0</b></div>
         <div class="chip">⭐ <b id="homeStars">0</b></div>
       </div>
-      <div class="repbox">
-        <div class="reprow"><small>تقييم الكافيه</small><span class="repstars">★★★★★<i id="repFill">★★★★★</i></span><b id="repNum">3.5</b><em id="repWord"></em></div>
-        <p id="repTip"></p>
-      </div>
-      <button id="startBtn" type="button" class="bigbtn">▶ المراحل</button>
-      <div class="hrow"><button id="freeBtn" type="button" class="alt">شيفت حر</button><button id="storeBtn" type="button" class="alt">المتجر والتطوير</button></div>
-      <div class="hrow"><button id="setBtn" type="button" class="alt">الإعدادات</button><button id="howBtn" type="button" class="alt">طريقة اللعب</button><button id="storyBtn" type="button" class="alt">القصة</button></div>
-      <p class="lock" id="homeNote"></p>
-      <p class="stats" id="homeStats"></p>
-      <div class="foot">
-        <button id="installBtn" type="button" class="alt small" hidden>نزّل اللعبة</button>
-        <button id="resetBtn" type="button" class="small alt">ابدأ من الأول</button>
-      </div>
-      <p class="copy">© 2026 Azzad-Group · كل الحقوق محفوظة</p>
-      <p id="iosHint" hidden>على الآيفون: دوس زرار المشاركة في سفاري، وبعدين «إضافة إلى الشاشة الرئيسية».</p>
     </div>
+    <div class="hcol right">
+      <div id="evCard" hidden><button id="evBtn" type="button" class="hbtn"><svg class="ic2" viewBox="0 0 24 24" fill="#6fcf6f" aria-hidden="true"><path d="M12 2l6 8h-3l5 7h-6v5h-4v-5H4l5-7H6z"/></svg><span><small id="evLeft"></small></span></button></div>
+      <button id="giftBtn" type="button" class="hbtn"><svg class="ic2" viewBox="0 0 24 24" fill="none" stroke="#ffd45e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16v11H4zM3 7h18v3H3zM12 7v14M12 7C9 2 5 4 8 7M12 7c3-5 7-3 4 0"/></svg><span>الهدية</span><i class="dot" id="giftDot" hidden></i></button>
+      <button id="freeBtn" type="button" class="hbtn"><svg class="ic2" viewBox="0 0 24 24" fill="none" stroke="#ffd45e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v5a6 6 0 01-13 0zM17 10h1a3 3 0 010 6h-2M8 3v3M12 3v3M4 21h14"/></svg><span>شيفت حر</span></button>
+    </div>
+    <div class="hstage">
+      <p id="heroSay" hidden></p>
+      <div class="pod"></div>
+      <button id="hero" type="button" aria-label="ديفا"><img id="heroImg" alt="ديفا" hidden><span id="heroEmo">👩‍🍳</span></button>
+      <p id="repTip"></p>
+    </div>
+    <div class="hcol left">
+      <button id="storyBtn" type="button" class="hbtn"><svg class="ic2" viewBox="0 0 24 24" fill="none" stroke="#ffd45e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c4-2 7-1 9 1 2-2 5-3 9-1v14c-4-2-7-1-9 1-2-2-5-3-9-1zM12 6v14"/></svg><span>القصة</span></button>
+      <button id="setBtn" type="button" class="hbtn"><svg class="ic2" viewBox="0 0 24 24" fill="none" stroke="#ffd45e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="8" stroke-dasharray="4 2.3" stroke-width="3"/></svg><span>الإعدادات</span></button>
+      <button id="howBtn" type="button" class="hbtn"><svg class="ic2" viewBox="0 0 24 24" fill="none" stroke="#ffd45e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 1.8-2.5 2-2.5 4M12 17h.01"/></svg><span>طريقة اللعب</span></button>
+    </div>
+    <nav class="hnav">
+      <button id="storeBtn" type="button" class="hnb"><svg class="ic2" viewBox="0 0 24 24" fill="none" stroke="#ffd45e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6c0 3-6 3-6 0 0 3-6 3-6 0 0 3-6 3-6 0z"/></svg><span>المتجر</span></button>
+      <button id="bagBtn" type="button" class="hnb"><svg class="ic2" viewBox="0 0 24 24" fill="none" stroke="#ffd45e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11a7 7 0 0114 0v10zM9 5V3h6v2M8 14h8v4H8z"/></svg><span>الحقيبة</span></button>
+      <button id="startBtn" type="button">▶ المراحل</button>
+      <button id="achBtn" type="button" class="hnb"><svg class="ic2" viewBox="0 0 24 24" fill="none" stroke="#ffd45e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v4M8 20h8"/></svg><span>الإنجازات</span><i class="dot" id="achDot" hidden></i></button>
+      <button id="custBtn" type="button" class="hnb"><svg class="ic2" viewBox="0 0 24 24" fill="none" stroke="#ffd45e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-8 12-8 12 0M16 5a3.5 3.5 0 010 6M18 14c2 1 3 3 3 6"/></svg><span>الزبائن</span></button>
+    </nav>
+    <p class="lock" id="homeNote" hidden></p>
   </div>
 
   <!-- الحقيبة -->
@@ -490,6 +478,15 @@ s.addEventListener('click',hide)})();
         <b>جودة الرسومات</b>
         <div class="seg" id="segQ"><button type="button" data-v="high">عالية</button><button type="button" data-v="low">خفيفة (أسرع)</button></div>
         <small>لو الموبايل بيهنّج أو بيسخن، اختار خفيفة.</small>
+      </div>
+      <div class="setextra">
+        <p class="stats" id="homeStats"></p>
+        <div class="foot">
+          <button id="installBtn" type="button" class="alt small" hidden>نزّل اللعبة</button>
+          <button id="resetBtn" type="button" class="small alt">ابدأ من الأول</button>
+        </div>
+        <p id="iosHint" hidden>على الآيفون: دوس زرار المشاركة في سفاري، وبعدين «إضافة إلى الشاشة الرئيسية».</p>
+        <p class="copy">© 2026 Azzad-Group · كل الحقوق محفوظة</p>
       </div>
       <button id="setBack" type="button">رجوع</button>
     </div>
@@ -968,6 +965,7 @@ function homeSide(){
 function bindBag(){
   $('bagBtn').addEventListener('click',function(){openBag('chars')});
   $('achBtn').addEventListener('click',function(){openBag('ach')});
+  $('custBtn').addEventListener('click',function(){openBag('cust')});
   $('evBtn').addEventListener('click',function(){openBag('shop')});
   $('bagBack').addEventListener('click',goHome);
   document.querySelectorAll('#bagTabs button').forEach(function(b){b.addEventListener('click',function(){bagTab=b.getAttribute('data-bag');$('bagList').scrollTop=0;renderBag()})});
