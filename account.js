@@ -8,7 +8,7 @@ var cfg=window.DIVA_FIREBASE||{};
 var fake=window.__DIVA_BACKEND; /* للتجربة فقط */
 if(!fake&&!cfg.apiKey)return;
 
-var api=null,user=null,loading=null,busy=false,tab='week',note='',asked=false;
+var api=null,user=null,loading=null,busy=false,tab='week',note='',ready=false,nameMsg='',draft='';
 
 /* ---------- تخزين محلي ---------- */
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -28,6 +28,32 @@ function weekId(){
   return new Date(t.getTime()-back*86400e3).toISOString().slice(0,10)}
 function inShift(){return document.body.classList.contains('inplay')}
 
+/* ---------- الأسماء: كل اسم للاعب واحد بس، ومبيتغيرش ---------- */
+/* لازم nameKey و goodName يفضلوا زي اللي في firestore.rules */
+function cleanName(v){
+  return String(v||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g,'')
+    .replace(/[\u0660-\u0669\u06F0-\u06F9]/g,function(c){return String(c.charCodeAt(0)&15)})
+    .replace(/\s+/g,' ').trim()}
+function nameKey(n){return n.toLowerCase().replace(/[ _.\-]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')}
+function goodName(n){return /^[A-Za-z0-9\u0621-\u063A\u0641-\u064A _.\-]{2,16}$/.test(n)&&nameKey(n).length>=2}
+function takenMsg(n){return 'الاسم «'+n+'» متاخد، اختار اسم تاني.'}
+/* بيرجّع اسم الحساب، أو '' لو الاسم المطلوب مش متاح */
+function claim(uid,wanted){
+  return api.get('owners/'+uid).then(function(own){
+    if(own)return own.name;
+    var n=cleanName(wanted);if(!n)return '';
+    if(!goodName(n)){nameMsg='الاسم حروف وأرقام بس، من ٢ لـ ١٦.';return ''}
+    var k=nameKey(n);
+    function taken(){return api.get('names/'+k).then(function(d){return !!d&&d.uid!==uid})}
+    return taken().then(function(t){
+      if(t){nameMsg=takenMsg(n);return ''}
+      return api.batch([['names/'+k,{uid:uid,name:n}],['owners/'+uid,{name:n,key:k}]])
+        .then(function(){nameMsg='';return n},function(e){
+          return taken().then(function(t2){if(t2){nameMsg=takenMsg(n);return ''}throw e})});
+    });
+  });
+}
+
 /* ---------- Firebase ---------- */
 function firebaseBackend(){
   return Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-firestore.js')]).then(function(m){
@@ -40,7 +66,9 @@ function firebaseBackend(){
       signOut:function(){return A.signOut(auth)},
       get:function(p){return F.getDocFromServer(ref(p)).then(function(s){return s.exists()?s.data():null})},
       set:function(p,d){d.at=F.serverTimestamp();return F.setDoc(ref(p),d)},
-      del:function(p){return F.deleteDoc(ref(p))},
+      /* كله يتنفذ مع بعض أو مفيش حاجة تتنفذ. من غير بيانات = مسح */
+      batch:function(ops){var b=F.writeBatch(db);ops.forEach(function(o){
+        if(o[1]){o[1].at=F.serverTimestamp();b.set(ref(o[0]),o[1])}else b.delete(ref(o[0]))});return b.commit()},
       top:function(col,field,n){return F.getDocs(F.query(F.collection(db,col),F.orderBy(field,'desc'),F.limit(n))).then(function(q){
         return q.docs.map(function(d){var o=d.data();o.id=d.id;return o})})},
       above:function(col,field,v){return F.getCountFromServer(F.query(F.collection(db,col),F.where(field,'>',v))).then(function(s){return s.data().count})},
@@ -52,7 +80,7 @@ function firebaseBackend(){
 function load(){
   if(api)return Promise.resolve(api);
   if(!loading)loading=(fake?Promise.resolve(fake):firebaseBackend()).then(function(b){
-    api=b;api.onUser(function(u){user=u;asked=false;render();if(u)sync()});return api;
+    api=b;api.onUser(function(u){user=u;ready=false;nameMsg='';draft='';render();if(u)sync()});return api;
   }).catch(function(e){loading=null;throw e});
   return loading;
 }
@@ -67,12 +95,17 @@ function apply(cloud,m){
 function sync(){
   if(!user||busy||inShift()||!navigator.onLine)return Promise.resolve();
   busy=true;var uid=user.uid;
-  return api.get('users/'+uid).then(function(cloud){
+  var cloud=null;
+  return api.get('users/'+uid).then(function(c){
+    cloud=c;
+    var m=meta();
+    return claim(uid,(cloud&&cloud.name)||(m.uid===uid?m.name:''));
+  }).then(function(name){
     if(!user||user.uid!==uid||inShift())return;
     var m=meta(),mine=local(),linked=m.uid===uid;
-    if(!linked){m.uid=uid;m.sig=null;m.rev=null;m.pending={};m.name=''}
+    if(!linked){m.uid=uid;m.sig=null;m.rev=null;m.pending={}}
+    m.name=name;ready=true;setMeta(m);
     if(cloud){
-      if(cloud.name)m.name=cloud.name;
       var same=sig(cloud)===sig(mine),changed=sig(mine)!==m.sig,cloudMoved=cloud.rev!==m.rev;
       if(!same&&cloudMoved){
         var takeCloud;
@@ -148,17 +181,20 @@ function render(){
   if(!user){
     head.appendChild(el('p','','سجّل بجوجل عشان تحفظ تقدمك وتدخل المنافسة. التسجيل اختياري.'));
     var r=el('div','row');r.appendChild(btn('تسجيل الدخول بجوجل','on',signIn));head.appendChild(r);
+  }else if(!ready){
+    head.appendChild(el('p','','بيتأكد من اسمك… محتاج نت.'));
   }else if(!m.name){
-    head.appendChild(el('p','','اختار اسم يظهر للاعبين (من ٢ لـ ١٦ حرف):'));
-    var f=el('div','row'),i=el('input');i.maxLength=16;f.appendChild(i);
-    f.appendChild(btn('حفظ','on',function(){
-      var v=i.value.replace(/\s+/g,' ').trim();if(v.length<2)return;
-      var x=meta();x.uid=user.uid;x.name=v;x.sig=null;setMeta(x);sync()}));
+    head.appendChild(el('p','','اختار اسم يظهر للاعبين. خد بالك: مش هتقدر تغيره بعد كده.'));
+    var f=el('div','row'),i=el('input');i.maxLength=16;i.value=draft;
+    i.addEventListener('input',function(){draft=i.value});f.appendChild(i);
+    f.appendChild(btn('حفظ','on',function(){saveName(i.value)}));
     head.appendChild(f);
+    if(nameMsg)head.appendChild(el('p','',nameMsg));
+  }else{
+    head.appendChild(el('p','','اسمك: '+m.name));
   }
   if(user){
     var acc=el('div','row');
-    if(m.name)acc.appendChild(btn('تغيير الاسم','',function(){var x=meta();x.name='';setMeta(x);render()}));
     acc.appendChild(btn('تسجيل الخروج','',function(){sync().then(function(){return api.signOut()})}));
     acc.appendChild(btn('مسح الحساب','',removeAccount));
     head.appendChild(acc);
@@ -185,17 +221,31 @@ function fill(){
       return api.above(col,field,mine[field]).then(function(c){if(n===fillN)line(c+1,mine,true)})});
   }).catch(function(e){console.warn('board',e);if(n!==fillN)return;list.textContent='';list.appendChild(el('p','','محتاج نت عشان تشوف المتصدرين.'))});
 }
+function saveName(v){
+  if(!user||busy)return;
+  var n=cleanName(v),uid=user.uid;
+  if(!goodName(n)){nameMsg='الاسم حروف وأرقام بس، من ٢ لـ ١٦.';render();return}
+  if(!window.confirm('اسمك هيبقى «'+n+'» ومش هتقدر تغيره بعد كده. متأكد؟'))return;
+  busy=true;
+  claim(uid,n).then(function(name){
+    if(!user||user.uid!==uid)return;
+    var x=meta();x.uid=uid;x.name=name;x.sig=null;setMeta(x);
+  }).catch(function(e){console.warn('name',e);nameMsg='مقدرتش أحجز الاسم، جرّب تاني.'})
+   .then(function(){busy=false;render();return sync()});
+}
 function signIn(){
   if(!api){note='لسه بيحمّل، دوس تاني بعد ثانية.';load().then(render,function(){});render();return}
-  api.signIn().catch(function(e){console.warn('signin',e);note='التسجيل ما كملش.';render()});
+  api.signIn().catch(function(e){console.warn('signin',e);note='التسجيل ما كملش. '+((e&&e.code)||'');render()});
 }
 function removeAccount(){
   if(!window.confirm('هتتمسح نسخة التقدم الأونلاين واسمك من المتصدرين. التقدم اللي على الموبايل هيفضل. متأكد؟'))return;
   var uid=user.uid,m=meta(),weeks=(m.weeks||[]).slice();if(weeks.indexOf(weekId())<0)weeks.push(weekId());
   busy=true;
-  api.reauth().then(function(){
-    return Promise.all(weeks.map(function(w){return api.del('weeks/'+w+'/players/'+uid)})
-      .concat([api.del('board/'+uid),api.del('users/'+uid)]))})
+  api.reauth().then(function(){return api.get('owners/'+uid)}).then(function(own){
+    var ops=weeks.map(function(w){return ['weeks/'+w+'/players/'+uid]})
+      .concat([['board/'+uid],['users/'+uid]]);
+    if(own)ops.push(['owners/'+uid],['names/'+own.key]); /* الاسم بيرجع متاح */
+    return api.batch(ops)})
   .then(function(){return api.removeUser()})
   .then(function(){put(META,null);note='الحساب اتمسح.'})
   .catch(function(e){console.warn('delete',e);note='مقدرتش أمسح الحساب، جرّب تاني.'})
