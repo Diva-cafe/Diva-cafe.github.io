@@ -3686,7 +3686,7 @@ function campaignResult(reason){
   save.coins+=bonus;save.xp=(save.xp||0)+xp;
   var L1=cafeLevel();res.xp=xp;res.bonus=bonus;res.lvUp=L1>L0?L1:0;res.unl=[];
   for(var k=L0+1;k<=L1;k++)res.unl=res.unl.concat(unlocksAt(k));
-  res.lvBefore=L0;res.lvAfter=L1;persist();return res}
+  res.lvBefore=L0;res.lvAfter=L1;persist();if(window.DivaAccount){window.DivaAccount.shift(res);setTimeout(window.DivaAccount.flush||function(){},500)}return res}
 function finish(reason){
   G.state='over';stopVoice();setPlayUI(false);BAG.stats.shifts=stat('shifts')+1;saveBag();
   var bn=$('banner');if(bn)bn.classList.remove('on');
@@ -3923,5 +3923,7 @@ if('serviceWorker' in navigator){
 window.__dbg={get STWS(){return STWS},get SPILLS(){return SPILLS},get USE3D(){return USE3D},GFX:GFX,get LP(){return LP},get CFG(){return CFG},cafeLevel:cafeLevel,levelDef:levelDef,startLevel:startLevel,startFree:startFree,openLevels:openLevels,finish:finish,get WALKERS(){return WALKERS},settings:settings,JOY:JOY,fit:fit,get H(){return H},doAction:doAction,actionCtx:actionCtx,G:G,get save(){return save},set save(v){save=v},TABLES:TABLES,get PSEATS(){return PSEATS},get STAFF(){return STAFF},get SLOTS(){return SLOTS},start:start,goHome:goHome,openBag:openBag,get BAG(){return BAG},persist:persist,setPlayUI:setPlayUI,params:function(){return P}};
 })();
 </script>
+<script src="firebase-config.js"></script>
+<script src="account.js"></script>
 </body>
 </html>

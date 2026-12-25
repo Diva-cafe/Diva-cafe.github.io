@@ -1,5 +1,5 @@
 /* DIVA CAFE service worker — scoped cache and safe upgrades. */
-const VERSION = 'v36-rare';
+const VERSION = 'v37-accounts';
 const CACHE = 'diva-cafe-' + VERSION;
 const CACHE_PREFIX = 'diva-cafe-';
 const CORE = [
@@ -12,7 +12,10 @@ const CORE = [
   './diva-apple-180.png',
   './diva-fav-32.png',
   './echo-logo.png',
-  './story.jpg'
+  './story.jpg',
+  './account.js',
+  './firebase-config.js',
+  './privacy.html'
 ];
 
 self.addEventListener('install', (event) => {
@@ -48,11 +51,17 @@ self.addEventListener('fetch', (event) => {
       fetch(request).then((response) => {
         if (response && response.ok) {
           const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
+          caches.open(CACHE).then((cache) => cache.put(url.pathname.endsWith('/privacy.html') ? './privacy.html' : './index.html', copy));
         }
         return response;
       }).catch(() => caches.match('./index.html'))
     );
+    return;
+  }
+
+  // الإعدادات من النت الأول، عشان أي تعديل يوصل على طول
+  if (sameOrigin && url.pathname.endsWith('/firebase-config.js')) {
+    event.respondWith(fetch(request).catch(() => caches.match(request)));
     return;
   }
 
