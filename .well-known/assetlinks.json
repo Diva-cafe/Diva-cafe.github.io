@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.diva_cafe.twa",
+    "sha256_cert_fingerprints": ["A1:52:59:29:31:38:62:AB:3F:FF:61:80:22:03:BA:16:69:E4:42:A5:C9:98:6F:D9:C6:60:4C:F1:7A:22:68:F7"]
+  }
+}]
