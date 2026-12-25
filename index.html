@@ -322,6 +322,37 @@ body.full #banner{top:18%}
 .brow{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
 .bnote,.bhead{grid-column:1/-1;margin:2px 0;text-align:center;color:var(--cream);font-size:12.5px}
 .bhead{font-size:15px;color:var(--gold)}
+
+/* ===== v5.7: ملء الشاشة برا اللعب ===== */
+body:not(.inplay){padding:0;gap:0}
+body:not(.inplay) #wrap.d3{border-radius:0;box-shadow:none}
+body:not(.inplay) .overlay{border-radius:0!important}
+#homeOv{padding:max(8px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+#homeOv .hbtn{line-height:1.15;white-space:nowrap}
+#homeOv .hbtn .ic2{width:22px;height:22px}
+#homeOv .hbtn small{white-space:nowrap;font-size:10.5px}
+#homeOv.xm #evCard #evBtn{padding:0}
+@media (max-height:420px){.hcol{gap:5px}#homeOv .hbtn{font-size:11px}#homeOv .hbtn .ic2{width:19px;height:19px}}
+/* ===== v5.7: شكل الرئيسية في الكريسماس ===== */
+#xmasFx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+#homeOv:not(.xm) #xmasFx{display:none}
+#homeOv.xm{background:radial-gradient(ellipse at 50% 55%,rgba(20,60,40,.1),rgba(8,32,28,.72) 65%,rgba(70,8,18,.85))}
+#xmasFx .snow{position:absolute;left:0;right:0;top:-240px;bottom:0;opacity:.75;background-image:radial-gradient(circle,#fff 0 2px,transparent 3px),radial-gradient(circle,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle,#eaf6ff 0 3px,transparent 4px);background-size:120px 120px,80px 80px,240px 240px;background-position:10px 0,50px 30px,90px 70px;animation:snowf 9s linear infinite}
+@keyframes snowf{to{transform:translateY(240px)}}
+#xmasFx .lights{position:absolute;top:0;left:0;right:0;height:14px;background:radial-gradient(circle at 10px 8px,#ff4d5a 0 4px,transparent 6px),radial-gradient(circle at 34px 9px,#3ddc84 0 4px,transparent 6px),radial-gradient(circle at 58px 8px,#ffd166 0 4px,transparent 6px),radial-gradient(circle at 82px 9px,#5ab0ff 0 4px,transparent 6px),linear-gradient(#14452f,#14452f) 0 2px/100% 2px no-repeat;background-size:96px 14px,96px 14px,96px 14px,96px 14px,100% 2px;background-repeat:repeat-x,repeat-x,repeat-x,repeat-x,no-repeat;animation:blink 1.4s steps(2,end) infinite}
+@keyframes blink{50%{filter:brightness(.55)}}
+#xmasFx .frost{position:absolute;inset:0;box-shadow:inset 0 0 0 3px #c1121f,inset 0 0 0 6px #1f8a4c,inset 0 -18px 30px -8px rgba(235,248,255,.55)}
+#homeOv.xm .htitle{position:relative;color:#fff;text-shadow:0 3px 0 #a10f1c,0 0 16px rgba(255,80,80,.6),0 6px 18px rgba(0,0,0,.6)}
+#homeOv.xm .htitle:before{content:"🎄 "}
+#homeOv.xm .htitle:after{content:" 🎅"}
+#homeOv.xm .chip{background:rgba(12,52,36,.92);border-color:#ffd45e}
+#homeOv.xm .hbtn{background:linear-gradient(180deg,#1f7a4a,#0d3d28);border-color:#ffd45e;box-shadow:inset 0 4px 0 rgba(255,255,255,.75)}
+#homeOv.xm #evCard #evBtn{background:linear-gradient(180deg,#c1121f,#6d0a14)}
+#homeOv.xm .hnav{background:linear-gradient(180deg,#9b1220,#54070f);border-color:#ffd45e;box-shadow:0 -3px 0 rgba(255,255,255,.8)}
+#homeOv.xm #startBtn{background:linear-gradient(180deg,#35b36a,#14663c);border-color:#fff;color:#fff;box-shadow:0 5px 0 #0a3b22,0 0 22px rgba(255,255,255,.35)}
+#homeOv.xm .pod{background:linear-gradient(#fff,#cfe4f5);border-color:#c1121f}
+@media (max-width:700px){#homeOv.xm .htitle:before,#homeOv.xm .htitle:after{content:""}}
+@media (prefers-reduced-motion:reduce){#xmasFx .snow,#xmasFx .lights{animation:none}}
 </style>
 </head>
 <body>
@@ -359,6 +390,7 @@ s.addEventListener('click',hide)})();
 
 <!-- الرئيسية -->
   <div class="overlay" id="homeOv">
+    <div id="xmasFx" aria-hidden="true"><div class="snow"></div><div class="frost"></div><div class="lights"></div></div>
     <div class="htop">
       <div class="hgroup">
         <div class="chip lvchip"><b id="homeLv">مستوى الكافيه 1</b><i><u id="homeXp"></u></i></div>
@@ -461,6 +493,10 @@ s.addEventListener('click',hide)})();
   <div class="overlay" id="setOv" hidden>
     <div class="card">
       <h1>الإعدادات</h1>
+      <div class="setrow" id="rowMusic">
+        <b>موسيقى الكريسماس</b>
+        <div class="seg" id="segMusic"><button type="button" data-v="on">شغالة</button><button type="button" data-v="off">مقفولة</button></div>
+      </div>
       <div class="setrow">
         <b>الصوت</b>
         <div class="seg" id="segSound"><button type="button" data-v="on">شغال</button><button type="button" data-v="off">موقوف</button></div>
@@ -959,7 +995,7 @@ var heroN=0;
 function homeSide(){
   var sk=equipped('diva'),img=portrait('hero|'+(sk?sk.id:'')+(XMAS?'x':''),skinPal('diva',PAL_M,sk),{xhat:XMAS,transparent:1});
   var h=$('heroImg');if(img){h.src=img;h.hidden=false;$('heroEmo').hidden=true}else{h.hidden=true;$('heroEmo').hidden=false}
-  var on=isXmas();$('evCard').hidden=!on;
+  var on=isXmas();$('evCard').hidden=!on;$('homeOv').classList.toggle('xm',on);
   if(on){var d=Math.ceil((EV_END-evNow())/86400000);$('evLeft').textContent=d<=1?'آخر يوم!':'فاضل '+d+' يوم'}
   $('giftDot').hidden=!giftState().ok;$('achDot').hidden=!achReady()}
 function bindBag(){
@@ -1005,6 +1041,48 @@ function ensureAudio(){
   try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
   try{if(ac&&ac.state==='suspended')ac.resume()}catch(e){}
 }
+
+
+/* ---------- موسيقى الكريسماس (ألحان تراثية ملك عام، متولّدة بالكود) ---------- */
+var SONGS=[
+ /* Jingle Bells */
+ {bpm:112,n:'E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2 E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 G5:1 G5:1 F5:1 D5:1 C5:4'},
+ /* We Wish You a Merry Christmas */
+ {bpm:124,n:'G4:1 C5:1 C5:.5 D5:.5 C5:.5 B4:.5 A4:1 A4:1 A4:1 D5:1 D5:.5 E5:.5 D5:.5 C5:.5 B4:1 G4:1 G4:1 E5:1 E5:.5 F5:.5 E5:.5 D5:.5 C5:1 A4:1 G4:.5 G4:.5 A4:1 D5:1 B4:1 C5:3'},
+ /* Silent Night */
+ {bpm:92,n:'G4:1.5 A4:.5 G4:1 E4:3 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 B4:3 C5:2 C5:1 G4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3'}
+];
+var MUS={i:0,k:0,t:0,gain:null,notes:null};
+function noteHz(n){var st={C:-9,D:-7,E:-5,F:-4,G:-2,A:0,B:2}[n.charAt(0)];return 440*Math.pow(2,st/12+(Number(n.charAt(1))-4))}
+function bell(f,at,dur,v){
+  [[1,1],[2,.28],[3.01,.08]].forEach(function(h){
+    var o=ac.createOscillator(),g=ac.createGain();
+    o.type=h[0]===1?'triangle':'sine';o.frequency.value=f*h[0];
+    g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(v*h[1],at+.012);g.gain.exponentialRampToValueAtTime(0.0001,at+dur);
+    o.connect(g);g.connect(MUS.gain);o.start(at);o.stop(at+dur+.02)})}
+function musicOn(){return !!ac&&ac.state==='running'&&!muted&&settings.music&&!document.hidden&&isXmas()}
+function musicTick(){
+  try{
+    if(!ac)return;
+    if(!MUS.gain){MUS.gain=ac.createGain();MUS.gain.connect(ac.destination)}
+    var on=musicOn();
+    MUS.gain.gain.setTargetAtTime(on?(G.state==='play'?.55:1):0,ac.currentTime,.08);
+    if(!on){MUS.t=0;return}
+    if(MUS.t<ac.currentTime)MUS.t=ac.currentTime+.08;
+    while(MUS.t<ac.currentTime+.6){
+      var S=SONGS[MUS.i];if(!MUS.notes)MUS.notes=S.n.split(' ');
+      var p=MUS.notes[MUS.k].split(':'),len=Number(p[1])*60/S.bpm,f=noteHz(p[0]);
+      bell(f,MUS.t,Math.max(.35,len*1.25),.055);
+      if(Number(p[1])>=1)bell(f/4,MUS.t,len*.9,.03);
+      MUS.t+=len;
+      if(++MUS.k>=MUS.notes.length){MUS.k=0;MUS.i=(MUS.i+1)%SONGS.length;MUS.notes=null;MUS.t+=1.2}
+    }
+  }catch(e){}
+}
+setInterval(musicTick,150);
+/* المتصفح مبيسمحش بالصوت غير بعد أول لمسة */
+['pointerdown','pointerup','keydown'].forEach(function(ev){document.addEventListener(ev,function(){ensureAudio();musicTick()},true)});
+document.addEventListener('visibilitychange',function(){try{if(!ac)return;if(document.hidden)ac.suspend();else ac.resume()}catch(e){}});
 
 /* ---------- manual actions ---------- */
 var CARRY_CAP=3;
@@ -1228,6 +1306,7 @@ function renderSettings(){
   mark('segSound',muted?'off':'on');
   mark('segMode',settings.mode);
   mark('segSide',settings.side);
+  mark('segMusic',settings.music?'on':'off');$('rowMusic').hidden=!isXmas();
   mark('segQ',settings.q);
   $('modeDesc').textContent=MODE_DESC[settings.mode];
   $('rowSide').hidden=settings.mode!=='joy';
@@ -1237,6 +1316,9 @@ document.querySelectorAll('#segSound button').forEach(function(b){b.addEventList
   muted=b.getAttribute('data-v')==='off';settings.muted=muted;persistSettings();
   if(muted)stopVoice();else{ensureAudio();beep(880,.1,'triangle',.05)}
   renderSettings();
+})});
+document.querySelectorAll('#segMusic button').forEach(function(b){b.addEventListener('click',function(){
+  settings.music=b.getAttribute('data-v')==='on';persistSettings();renderSettings();musicTick();
 })});
 document.querySelectorAll('#segMode button').forEach(function(b){b.addEventListener('click',function(){
   settings.mode=b.getAttribute('data-v');persistSettings();renderSettings();
@@ -3265,7 +3347,8 @@ function render(){
 if(GFX.init()){USE3D=true;$('wrap').classList.add('d3')}
 function goLandscape(){try{var de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;var pr=(!document.fullscreenElement&&rf)?rf.call(de):null;Promise.resolve(pr).then(function(){return screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')}).catch(function(){})}catch(e){}}
 try{screen.orientation.lock('landscape').catch(function(){})}catch(e){}
-document.addEventListener('pointerdown',goLandscape,{once:true});
+document.addEventListener('pointerup',function(){if(!document.fullscreenElement)goLandscape()});
+document.addEventListener('fullscreenchange',function(){setTimeout(fit,60)});
 function rotShown(){return window.innerHeight>window.innerWidth&&!$('rot').classList.contains('off')}
 $('rotBtn').addEventListener('click',function(){$('rot').classList.add('off');fit()});
 $('freeBtn').addEventListener('click',function(){startFree()});
@@ -3664,7 +3747,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 document.addEventListener('visibilitychange',function(){last=performance.now();if(document.hidden)stopVoice();else syncClock()});
 /* ---------- install button ---------- */
 var deferred=null;
-var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches)||navigator.standalone;
 window.addEventListener('beforeinstallprompt',function(e){
   e.preventDefault();deferred=e;
   if(!standalone)$('installBtn').hidden=false;
