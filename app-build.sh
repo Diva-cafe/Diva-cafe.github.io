@@ -5,11 +5,11 @@ ROOT="$PWD"; VER="${GITHUB_RUN_NUMBER:?}"; OUT="$ROOT/out"
 APP_ID="io.github.diva_cafe.game"
 
 make_www() {
-  W="$1"; mkdir -p "$W"
-  cp index.html account.js native.js firebase-config.js privacy.html *.png story.jpg "$W"/
-  echo "{\"version\":$VER}" > "$W/app-version.json"
+  local D="$1"; mkdir -p "$D"
+  cp index.html account.js native.js firebase-config.js privacy.html *.png story.jpg "$D"/
+  echo "{\"version\":$VER}" > "$D/app-version.json"
   # الخطوط جوه التطبيق عشان تشتغل من غير نت
-  python3 - "$W" <<'PY' || echo "::warning::fonts not embedded"
+  python3 - "$D" <<'PY' || echo "::warning::fonts not embedded"
 import re,sys,urllib.request
 w=sys.argv[1]; p=w+'/index.html'; s=open(p,encoding='utf-8').read()
 url=re.search(r'https://fonts\.googleapis\.com/css2\?[^"]+',s).group(0)
