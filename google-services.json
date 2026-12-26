@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "512027939359",
+    "project_id": "diva-cafe",
+    "storage_bucket": "diva-cafe.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:512027939359:android:7eacf7373da9b4ddec3b2a",
+        "android_client_info": {
+          "package_name": "io.github.diva_cafe.game"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "512027939359-kiqcist2lfg80k3841q7602h0slth7r4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "io.github.diva_cafe.game",
+            "certificate_hash": "1f59c48917a2e5335a253cb80e92fd91148321bf"
+          }
+        },
+        {
+          "client_id": "512027939359-sm1qdn9nj0r317es2h5vjkvaue5n4kct.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD6zTADGbIoaLjfoljGH5mC8r4Ef4T9Dt8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "512027939359-sm1qdn9nj0r317es2h5vjkvaue5n4kct.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
