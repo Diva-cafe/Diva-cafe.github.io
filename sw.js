@@ -1,5 +1,5 @@
 /* DIVA CAFE service worker — scoped cache and safe upgrades. */
-const VERSION = 'v39-names';
+const VERSION = 'v40-app';
 const CACHE = 'diva-cafe-' + VERSION;
 const CACHE_PREFIX = 'diva-cafe-';
 const CORE = [
@@ -14,6 +14,7 @@ const CORE = [
   './echo-logo.png',
   './story.jpg',
   './account.js',
+  './native.js',
   './firebase-config.js',
   './privacy.html'
 ];

@@ -8,6 +8,10 @@ var cfg=window.DIVA_FIREBASE||{};
 var fake=window.__DIVA_BACKEND; /* للتجربة فقط */
 if(!fake&&!cfg.apiKey)return;
 
+/* جوه التطبيق: تسجيل جوجل بتاع الموبايل نفسه */
+var NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+function nativeAuth(){var p=window.Capacitor.Plugins&&window.Capacitor.Plugins.FirebaseAuthentication;
+  if(!p)throw {code:'app/no-google-plugin'};return p}
 var api=null,user=null,loading=null,busy=false,tab='week',note='',ready=false,nameMsg='',draft='';
 
 /* ---------- تخزين محلي ---------- */
@@ -57,13 +61,24 @@ function claim(uid,wanted){
 /* ---------- Firebase ---------- */
 function firebaseBackend(){
   return Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-firestore.js')]).then(function(m){
-    var A=m[1],F=m[2],app=m[0].initializeApp(cfg),auth=A.getAuth(app),db=F.getFirestore(app);
+    var A=m[1],F=m[2],app=m[0].initializeApp(cfg),
+      auth=NATIVE?A.initializeAuth(app,{persistence:A.indexedDBLocalPersistence}):A.getAuth(app),db=F.getFirestore(app);
     function ref(p){return F.doc(db,p)}
     function google(){var p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p}
+    function nativeCredential(){
+      return Promise.resolve().then(function(){return nativeAuth().signInWithGoogle({skipNativeAuth:true})}).then(function(r){
+        var t=r&&r.credential&&r.credential.idToken;
+        if(!t)throw {code:'app/no-id-token'};
+        return A.GoogleAuthProvider.credential(t)});
+    }
     return {
       onUser:function(cb){A.onAuthStateChanged(auth,cb)},
-      signIn:function(){return A.signInWithPopup(auth,google())},
-      signOut:function(){return A.signOut(auth)},
+      signIn:function(){
+        if(NATIVE)return nativeCredential().then(function(c){return A.signInWithCredential(auth,c)});
+        return A.signInWithPopup(auth,google())},
+      signOut:function(){
+        if(NATIVE){try{nativeAuth().signOut().catch(function(){})}catch(e){}}
+        return A.signOut(auth)},
       get:function(p){return F.getDocFromServer(ref(p)).then(function(s){return s.exists()?s.data():null})},
       set:function(p,d){d.at=F.serverTimestamp();return F.setDoc(ref(p),d)},
       /* كله يتنفذ مع بعض أو مفيش حاجة تتنفذ. من غير بيانات = مسح */
@@ -72,7 +87,9 @@ function firebaseBackend(){
       top:function(col,field,n){return F.getDocs(F.query(F.collection(db,col),F.orderBy(field,'desc'),F.limit(n))).then(function(q){
         return q.docs.map(function(d){var o=d.data();o.id=d.id;return o})})},
       above:function(col,field,v){return F.getCountFromServer(F.query(F.collection(db,col),F.where(field,'>',v))).then(function(s){return s.data().count})},
-      reauth:function(){return A.reauthenticateWithPopup(auth.currentUser,google())},
+      reauth:function(){
+        if(NATIVE)return nativeCredential().then(function(c){return A.reauthenticateWithCredential(auth.currentUser,c)});
+        return A.reauthenticateWithPopup(auth.currentUser,google())},
       removeUser:function(){return A.deleteUser(auth.currentUser)}
     };
   });
@@ -235,7 +252,7 @@ function saveName(v){
 }
 function signIn(){
   if(!api){note='لسه بيحمّل، دوس تاني بعد ثانية.';load().then(render,function(){});render();return}
-  api.signIn().catch(function(e){console.warn('signin',e);note='التسجيل ما كملش. '+((e&&e.code)||'');render()});
+  api.signIn().catch(function(e){console.warn('signin',e);note='التسجيل ما كملش. '+((e&&(e.code||e.message))||'');render()});
 }
 function removeAccount(){
   if(!window.confirm('هتتمسح نسخة التقدم الأونلاين واسمك من المتصدرين. التقدم اللي على الموبايل هيفضل. متأكد؟'))return;

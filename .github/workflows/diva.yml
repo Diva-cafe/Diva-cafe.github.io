@@ -1,0 +1,42 @@
+name: DIVA CAFE
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'account.js', 'native.js', 'firebase-config.js', 'privacy.html', '*.png', 'story.jpg']
+  workflow_dispatch:
+    inputs:
+      apk:
+        description: 'ابني APK جديد'
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: diva
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      N: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: ${{ inputs.apk }}
+        uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Build APK
+        if: ${{ inputs.apk }}
+        env:
+          MODE: apk
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: bash app-build.sh
+      - name: Publish APK
+        if: ${{ inputs.apk }}
+        run: gh release create "apk$N" out/diva-cafe.apk --title "DIVA CAFE APK $N" --notes "diva-cafe.apk" --latest=false
+      - name: Publish update
+        run: |
+          MODE=bundle bash app-build.sh
+          gh release create "u$N" out/bundle.zip out/version.json --title "update $N" --notes "update $N" --latest

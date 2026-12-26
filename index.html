@@ -3900,7 +3900,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 document.addEventListener('visibilitychange',function(){last=performance.now();if(document.hidden)stopVoice();else syncClock()});
 /* ---------- install button ---------- */
 var deferred=null;
-var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches)||navigator.standalone;
+var standalone=!!window.Capacitor||(window.matchMedia&&matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches)||navigator.standalone;
 window.addEventListener('beforeinstallprompt',function(e){
   e.preventDefault();deferred=e;
   if(!standalone)$('installBtn').hidden=false;
@@ -3914,7 +3914,8 @@ window.addEventListener('appinstalled',function(){$('installBtn').hidden=true});
 if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent))$('iosHint').hidden=false;
 
 /* ---------- service worker ---------- */
-if('serviceWorker' in navigator){
+/* جوه التطبيق مفيش service worker: التحديث بيعمله native.js */
+if('serviceWorker' in navigator&&!window.Capacitor){
   window.addEventListener('load',function(){
     navigator.serviceWorker.register('sw.js').catch(function(){});
   });
@@ -3925,5 +3926,6 @@ window.__dbg={get STWS(){return STWS},get SPILLS(){return SPILLS},get USE3D(){re
 </script>
 <script src="firebase-config.js"></script>
 <script src="account.js"></script>
+<script src="native.js"></script>
 </body>
 </html>
