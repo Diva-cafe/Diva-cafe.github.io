@@ -71,7 +71,7 @@ import com.getcapacitor.BridgeActivity;
 
 /* شاشة كاملة من غير شرايط */
 public class MainActivity extends BridgeActivity {
-    @Override public void onCreate(Bundle b) { super.onCreate(b); full(); }
+    @Override public void onCreate(Bundle b) { super.onCreate(b); getBridge().getWebView().getSettings().setTextZoom(100); full(); }
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) full(); }
     private void full() {
         WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
