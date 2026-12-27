@@ -2592,9 +2592,9 @@ Batch.prototype.quad=function(cx,cy,cz,ax,ay,az,bx,by,bz,u0,v0,u1,v1,r,g,b,a,em,
   var q=this.ix,n=this.inn;q[n]=i0;q[n+1]=i0+1;q[n+2]=i0+2;q[n+3]=i0;q[n+4]=i0+2;q[n+5]=i0+3;this.inn=n+6;this.vn+=4};
 
 /* ---------- shaders ---------- */
-var VS='attribute vec3 aPos;attribute vec3 aNor;attribute vec4 aCol;attribute vec2 aUv;attribute float aEm;uniform mat4 uVP;varying vec3 vN;varying vec4 vC;varying vec2 vUv;varying float vEm;void main(){vN=aNor;vC=aCol;vUv=aUv;vEm=aEm;gl_Position=uVP*vec4(aPos,1.0);}';
-var FS='precision mediump float;varying vec3 vN;varying vec4 vC;varying vec2 vUv;varying float vEm;uniform sampler2D uTex;uniform float uUseTex;uniform vec3 uLD;uniform vec3 uKey;uniform vec3 uSky;uniform vec3 uGnd;'+
-  'void main(){vec4 c=vC;if(uUseTex>0.5){c*=texture2D(uTex,vUv);}vec3 n=normalize(vN);float d=max(dot(n,uLD),0.0);vec3 amb=mix(uGnd,uSky,n.y*0.5+0.5);vec3 lit=c.rgb*(amb+uKey*d);gl_FragColor=vec4(mix(lit,c.rgb,vEm),c.a);}';
+var VS='attribute vec3 aPos;attribute vec3 aNor;attribute vec4 aCol;attribute vec2 aUv;attribute float aEm;uniform mat4 uVP;varying vec3 vN;varying vec4 vC;varying vec2 vUv;varying float vEm;varying vec3 vP;void main(){vP=aPos;vN=aNor;vC=aCol;vUv=aUv;vEm=aEm;gl_Position=uVP*vec4(aPos,1.0);}';
+var FS='precision mediump float;varying vec3 vN;varying vec4 vC;varying vec2 vUv;varying float vEm;uniform sampler2D uTex;uniform float uUseTex;uniform vec3 uLD;uniform vec3 uKey;uniform vec3 uSky;uniform vec3 uGnd;varying vec3 vP;uniform float uIn;uniform vec3 uRoom;uniform vec4 uLP[16];uniform vec3 uLC[16];'+
+  'void main(){vec4 c=vC;if(uUseTex>0.5){c*=texture2D(uTex,vUv);}vec3 n=normalize(vN);float d=max(dot(n,uLD),0.0);vec3 amb=mix(uGnd,uSky,n.y*0.5+0.5);vec3 li=amb+uKey*d;if(uIn>0.5){float in_=step(-0.3,vP.x)*step(vP.x,uRoom.x)*step(-0.3,vP.z)*step(vP.z,uRoom.y);vec3 out_=mix(vec3(0.34,0.36,0.50),vec3(0.50,0.52,0.68),n.y*0.5+0.5)+vec3(0.10,0.11,0.16)*d;vec3 r=mix(vec3(0.50,0.41,0.35),vec3(0.62,0.53,0.45),n.y*0.5+0.5)+vec3(0.12,0.10,0.08)*d;for(int i=0;i<16;i++){vec4 L=uLP[i];if(L.w>0.0){vec3 to=vec3(L.x,L.y,L.z)-vP;float k=max(0.0,1.0-length(to.xz)/L.w);r+=uLC[i]*k*k*(0.55+0.45*max(dot(n,normalize(to)),0.0));}}r*=1.0-0.38*smoothstep(2.0,3.0,vP.y);li=mix(out_,r,in_);}vec3 lit=c.rgb*li;gl_FragColor=vec4(mix(lit,c.rgb,vEm),c.a);}';
 var STRIDE=52;
 
 /* ---------- texture atlas (glow, sign, number badges) ---------- */
@@ -2661,7 +2661,7 @@ function setupGL(){
   gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error('link: '+gl.getProgramInfoLog(prog));
   gl.useProgram(prog);
   UL.vp=gl.getUniformLocation(prog,'uVP');UL.tex=gl.getUniformLocation(prog,'uTex');UL.use=gl.getUniformLocation(prog,'uUseTex');
-  UL.ld=gl.getUniformLocation(prog,'uLD');UL.key=gl.getUniformLocation(prog,'uKey');UL.sky=gl.getUniformLocation(prog,'uSky');UL.gnd=gl.getUniformLocation(prog,'uGnd');
+  UL.ld=gl.getUniformLocation(prog,'uLD');UL.key=gl.getUniformLocation(prog,'uKey');UL.sky=gl.getUniformLocation(prog,'uSky');UL.gnd=gl.getUniformLocation(prog,'uGnd');UL.inn=gl.getUniformLocation(prog,'uIn');UL.room=gl.getUniformLocation(prog,'uRoom');UL.lp=gl.getUniformLocation(prog,'uLP[0]');UL.lc=gl.getUniformLocation(prog,'uLC[0]');
   for(var i=0;i<5;i++)gl.enableVertexAttribArray(i);
   dynVB=gl.createBuffer();dynIB=gl.createBuffer();
   tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
@@ -2817,11 +2817,21 @@ function cup3(B,x,y,z,d,s){
 }
 
 /* ---------- static scene ---------- */
+/* إضاءة جوه القهوة: لمبة فوق كل ترابيزة وعلى البار والأركان */
+function setLamps(){
+  var P=new Float32Array(64),C=new Float32Array(48),n=0,Wd=W*K,Hd=H*K,on=hasD('lamps')?1.12:1;
+  function lamp(x,y,z,r,c){if(n>=16)return;P.set([x,y,z,r],n*4);C.set(c,n*3);n++}
+  [.17,.5,.83].forEach(function(f){lamp(Wd*f,2.5,1.9,3.2,[.42,.31,.17])});
+  act().forEach(function(t){if(!t.ps)lamp(t.x*K,2.3,t.y*K,2.3,[.50*on,.37*on,.19*on])});
+  if(save.drinks.indexOf(7)>-1)lamp(428*K,1.9,163*K,2.6,[.34,.02,-.06]);
+  if(hasD('ps'))PSEATS.forEach(function(t){lamp(Wd-1.2,1.4,(t.y-46)*K,2.2,[-.04,.08,.36])});
+  lamp(DOORX*K,2.2,Hd-.6,2.0,[.28,.21,.11]);
+  gl.uniform4fv(UL.lp,P);gl.uniform3fv(UL.lc,C);gl.uniform3f(UL.room,Wd+.4,Hd+.95,0)}
 function hasD(id){return save.decor.indexOf(id)>-1}
 function sceneKey(){
   return [XMAS,BAG.items.join(','),H,save.tables,save.decor.join(','),save.drinks.join(','),STATIONS.map(function(s){return s.d}).join(','),CAM.w,CAM.h].join('|')}
 function buildScene(){
-  var B=SB;B.reset();B.sink=stash;dropStatics();DEC.length=0;_seed=7;
+  var B=SB;B.reset();B.sink=stash;dropStatics();DEC.length=0;_seed=7;setLamps();
   var Wd=W*K,Hd=H*K,AT=act().filter(function(t){return !t.ps}),i,j,x,z,dx=DOORX*K;
   /* ===== floor ===== */
   bx(B,Wd/2,-.05,Hd/2,Wd+.3,.08,Hd+.2,'#5a3820');
@@ -3437,7 +3447,7 @@ function render(){
   if(G.shake>0){var a=G.shake/.3*.012,sx=(Math.random()-.5)*a,sy=(Math.random()-.5)*a,m=CAM.vpd;
     for(var c=0;c<4;c++){var w=m[c*4+3];m[c*4]+=sx*w;m[c*4+1]+=sy*w}}
   gl.viewport(0,0,gl.canvas.width,gl.canvas.height);
-  gl.clearColor(.36,.31,.25,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.clearColor(.13,.12,.17,1);gl.uniform1f(UL.inn,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniformMatrix4fv(UL.vp,false,CAM.vpd);
   gl.disable(gl.BLEND);gl.depthMask(true);gl.uniform1f(UL.use,0);
   drawStatics();
@@ -3474,7 +3484,7 @@ function portrait(pal,extra){
   var V=new Float32Array(16),Pm=new Float32Array(16),M=new Float32Array(16);
   lookAt(V,1.1,1.75,4.9,0,1.16,0);persp(Pm,.57,220/280,.5,30);mMul(M,Pm,V);
   gl.viewport(0,0,220,280);gl.clearColor(.29,.18,.12,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.uniformMatrix4fv(UL.vp,false,M);gl.disable(gl.BLEND);gl.depthMask(true);gl.uniform1f(UL.use,0);
+  gl.uniform1f(UL.inn,0);gl.uniformMatrix4fv(UL.vp,false,M);gl.disable(gl.BLEND);gl.depthMask(true);gl.uniform1f(UL.use,0);
   DB.reset();DB.sink=flushDyn;person(DB,{x:0,z:0,yaw:.1,walk:0,moving:false,pal:pal,sc:1,xhat:extra.xhat});flushDyn(DB);
   var url=c.toDataURL('image/png');
   c.width=w;c.height=h;gl.viewport(0,0,w,h);
