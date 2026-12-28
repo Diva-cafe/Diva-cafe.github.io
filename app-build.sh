@@ -27,7 +27,9 @@ W="$(mktemp -d)"
 if [ "${MODE:?}" = bundle ]; then
   make_www "$W"
   (cd "$W" && zip -qr "$OUT/bundle.zip" .)
-  echo "{\"version\":$VER}" > "$OUT/version.json"
+  # الإضافة بترفض أي تحديث من غير بصمة SHA-256
+  SUM="$(sha256sum "$OUT/bundle.zip" | cut -d' ' -f1)"
+  echo "{\"version\":$VER,\"checksum\":\"$SUM\"}" > "$OUT/version.json"
   exit 0
 fi
 

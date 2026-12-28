@@ -21,13 +21,14 @@ function check(){
   if(!navigator.onLine){if(O.state!=='ready')set('offline');return}
   if(busy||O.state==='ready'||Date.now()-last<(O.state==='latest'?60e3:10e3))return;
   busy=true;last=Date.now();
-  var mine=0,latest=0;
+  var mine=0,latest=0,sum='';
   fetch('app-version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){
     mine=v.version|0;
     return H.get({url:BASE+'latest/download/version.json?t='+Date.now(),connectTimeout:10000,readTimeout:10000});
   }).then(function(r){
     if(r.status!==200)throw new Error('HTTP '+r.status);
-    latest=(typeof r.data==='string'?JSON.parse(r.data):r.data).version|0;
+    var d=typeof r.data==='string'?JSON.parse(r.data):r.data;
+    latest=d.version|0;sum=d.checksum||'';
     O.latest=latest;
     if(!(latest>mine)){set('latest');return}
     /* نفس النسخة لو فشلت ٣ مرات منحاولش تاني */
@@ -36,7 +37,7 @@ function check(){
     if(t.n>=3){set('failed');return}
     t.n++;localStorage.setItem('diva-ota',JSON.stringify(t));
     set('downloading');
-    return U.download({url:BASE+'download/u'+latest+'/bundle.zip',version:String(latest)})
+    return U.download({url:BASE+'download/u'+latest+'/bundle.zip',version:String(latest),checksum:sum})
       .then(function(b){return U.next({id:b.id})}).then(function(){set('ready')}); /* بيتفعّل لما التطبيق يتقفل ويتفتح */
   }).catch(function(e){console.warn('update',e);O.error=String(e&&e.message||e).slice(0,120);set(O.state==='downloading'?'failed':'offline')}).then(function(){busy=false});
 }
