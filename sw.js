@@ -1,5 +1,5 @@
 /* DIVA CAFE service worker — scoped cache and safe upgrades. */
-const VERSION = 'v41-light';
+const VERSION = 'v42-about';
 const CACHE = 'diva-cafe-' + VERSION;
 const CACHE_PREFIX = 'diva-cafe-';
 const CORE = [

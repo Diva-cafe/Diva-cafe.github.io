@@ -104,6 +104,10 @@ details summary{cursor:pointer;font-weight:700;color:var(--apron);text-align:cen
 .seg{display:flex;gap:6px}
 .seg button{flex:1;min-width:0;line-height:1.25;overflow-wrap:anywhere;padding:10px 6px;font-size:14px;border-radius:10px;background:#e4d6c0;color:var(--ink)}
 .seg button.on{background:var(--ink);color:var(--gold)}
+.about{background:#e4d6c0;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.7}
+.about ul{margin:6px 0 0;padding:0 18px 0 0}
+.about p{margin:6px 0 0}
+.about .warn{color:#b3261e;font-weight:700}
 /* controls strip (analog mode) */
 #ctl{width:100%;max-width:480px;height:140px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 12px;box-sizing:border-box;direction:ltr;touch-action:none}
 #ctl.rev{flex-direction:row-reverse}
@@ -518,6 +522,15 @@ s.addEventListener('click',hide)})();
         <b>جودة الرسومات</b>
         <div class="seg" id="segQ"><button type="button" data-v="high">عالية</button><button type="button" data-v="low">خفيفة (أسرع)</button></div>
         <small>لو الموبايل بيهنّج أو بيسخن، اختار خفيفة.</small>
+      </div>
+      <div class="setrow">
+        <b>عن التحديث</b>
+        <div class="about">
+          <b id="verLine"></b>
+          <ul id="verNotes"></ul>
+          <p id="verApp" hidden></p>
+          <p id="verState" hidden></p>
+        </div>
       </div>
       <div class="setextra">
         <p class="stats" id="homeStats"></p>
@@ -1428,6 +1441,33 @@ $('homeBtn').addEventListener('click',goHome);
 $('backBtn').addEventListener('click',goHome);
 
 /* ---------- settings screen ---------- */
+/* مع كل تحديث: زوّد الرقم (ونفسه في sw.js) وغيّر التاريخ والسطور */
+var APP_VERSION=42,APP_DATE='28 ديسمبر 2026';
+var APP_NOTES=['إضاءة داخلية جديدة: نور دافي من اللمض والدنيا مغرب برّه','قسم «عن التحديث» في الإعدادات'];
+function renderAbout(){
+  $('verLine').textContent='الإصدار '+APP_VERSION+' — '+APP_DATE;
+  $('verNotes').textContent='';
+  APP_NOTES.forEach(function(t){var li=document.createElement('li');li.textContent=t;$('verNotes').appendChild(li)});
+  function state(t,warn){var p=$('verState');p.textContent=t;p.hidden=!t;p.className=warn?'warn':''}
+  var o=window.__ota;
+  if(o){
+    $('verApp').hidden=false;
+    $('verApp').textContent='التطبيق '+(o.native||'؟')+' · تحديث u'+(o.mine||'؟');
+    if(o.state==='ready')state('نزل تحديث u'+o.latest+'. اقفل التطبيق خالص وافتحه تاني.',true);
+    else if(o.state==='failed')state('فيه تحديث u'+o.latest+' ومنزلش. ابعت سكرين للرسالة دي. '+(o.error||''),true);
+    else if(o.state==='downloading')state('بينزّل تحديث u'+o.latest+'…');
+    else if(o.state==='latest')state('مفيش أحدث من كده ✓');
+    else if(o.state==='offline')state('مقدرناش نتأكد من التحديثات (النت).',true);
+    else state('بيدوّر على تحديث…');
+  }else if(!window.Capacitor&&window.caches){
+    caches.keys().then(function(k){
+      var mine=k.filter(function(n){return n.indexOf('diva-cafe-v')===0});
+      var ok=!mine.length||mine.some(function(n){return n.indexOf('diva-cafe-v'+APP_VERSION+'-')===0});
+      state(ok?'':'فيه ملفات لسه قديمة. اقفل اللعبة وافتحها تاني.',!ok);
+    }).catch(function(){});
+  }
+}
+window.addEventListener('ota',renderAbout);
 var MODE_DESC={
   drag:'اسحب بإصبعك على الشاشة عشان المدير يمشي. اضغط على العامل التعبان عشان تحفّزه، وعلى المشروب في البار عشان تاخده، وعلى الطرابيزة عشان تسلّم.',
   joy:'حرّك المدير بالأنالوج تحت الشاشة. الزرار الكبير بيحفّز العامل التعبان لما تقرّب منه، وبياخد المشروب من البار أو يسلّمه للطرابيزة.'
@@ -1462,7 +1502,7 @@ document.querySelectorAll('#segQ button').forEach(function(b){b.addEventListener
 })});
 $('storyBtn').addEventListener('click',function(){show('storyOv');$('storyBody').scrollTop=0});
 $('storyBack').addEventListener('click',function(){show('homeOv')});
-$('setBtn').addEventListener('click',function(){renderSettings();show('setOv')});
+$('setBtn').addEventListener('click',function(){renderSettings();renderAbout();if(window.__otaCheck)window.__otaCheck();show('setOv')});
 $('setBack').addEventListener('click',function(){show('homeOv')});
 /* ---------- analog + action button ---------- */
 var JOY={x:0,y:0,id:null};
