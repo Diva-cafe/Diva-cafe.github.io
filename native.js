@@ -5,7 +5,7 @@ var C=window.Capacitor;
 if(!C||!C.isNativePlatform||!C.isNativePlatform())return;
 var U=C.Plugins.CapacitorUpdater,H=C.Plugins.CapacitorHttp;
 if(!U||!H)return;
-var BASE='https://github.com/Echo-System-a-d-c/Diva-cafe.github.io/releases/';
+var BASE='https://github.com/Diva-cafe/diva-cafe.github.io/releases/';
 
 /* لو اللعبة نفسها ما قامتش، مبنقولش «تمام»، فالإضافة ترجّع آخر نسخة شغالة */
 if(!window.__dbg)return;
