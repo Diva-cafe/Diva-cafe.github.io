@@ -1,5 +1,5 @@
 /* DIVA CAFE service worker — scoped cache and safe upgrades. */
-const VERSION = 'v43-ota';
+const VERSION = 'v44-download';
 const CACHE = 'diva-cafe-' + VERSION;
 const CACHE_PREFIX = 'diva-cafe-';
 const CORE = [
@@ -44,6 +44,7 @@ self.addEventListener('fetch', (event) => {
   if (request.url.endsWith('.mp3')) return; // audio needs range requests
 
   const url = new URL(request.url);
+  if (url.pathname.startsWith('/download')) return; // صفحة التحميل برّه كاش اللعبة
   const sameOrigin = url.origin === self.location.origin;
   const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
 

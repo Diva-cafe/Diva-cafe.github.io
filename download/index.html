@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نزّل DIVA CAFE</title>
+<meta name="description" content="افتح كافيهك، اخدم زباينك، وكبّره واحدة واحدة.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DIVA CAFE ☕ نزّل اللعبة">
+<meta property="og:description" content="افتح كافيهك، اخدم زباينك، وكبّره واحدة واحدة. للأندرويد.">
+<meta property="og:url" content="https://diva-cafe.github.io/download/">
+<meta property="og:image" content="https://diva-cafe.github.io/diva-icon-512.png">
+<meta name="theme-color" content="#0b0d17">
+<link rel="icon" href="../diva-fav-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Cairo,system-ui,sans-serif;background:radial-gradient(circle at 50% 0,#4a2c1d,#0b0d17 65%) #0b0d17;color:#fff3e0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+main{width:100%;max-width:380px}
+.icon{width:168px;height:168px;border-radius:40px;border:3px solid #e2b15b;box-shadow:0 12px 40px #e2b15b55}
+h1{font-size:40px;font-weight:900;color:#f3c776;margin-top:16px;direction:ltr}
+p{opacity:.85}
+.btn{display:block;margin:24px 0 8px;padding:16px;border-radius:18px;background:linear-gradient(#f7d08a,#d99a3d);color:#2b1708;font-size:22px;font-weight:900;text-decoration:none;box-shadow:0 6px 0 #8a5a1f}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #8a5a1f}
+small{opacity:.6}
+ol{list-style:none;margin-top:24px;text-align:right;counter-reset:s}
+li{counter-increment:s;background:#ffffff10;border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;gap:12px;align-items:center}
+li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:#e2b15b;color:#2b1708;font-weight:900;display:grid;place-items:center}
+</style>
+</head>
+<body>
+<main>
+<img class="icon" src="../diva-icon-512.png" alt="DIVA CAFE">
+<h1>DIVA CAFE</h1>
+<p>افتح كافيهك، اخدم زباينك، وكبّره واحدة واحدة ☕</p>
+<a class="btn" id="dl" href="https://github.com/Diva-cafe/diva-cafe.github.io/releases/download/apk10/diva-cafe.apk">📲 نزّل اللعبة</a>
+<small>لموبايلات أندرويد</small>
+<ol>
+<li>دوس «نزّل اللعبة» واستنى التحميل</li>
+<li>افتح الملف ووافق على التثبيت من المصدر ده</li>
+<li>ثبّت وافتح والعب 🎮</li>
+</ol>
+</main>
+<script>
+// يجيب أحدث APK لوحده، ولو فشل يفضل اللينك الثابت
+fetch('https://api.github.com/repos/Diva-cafe/diva-cafe.github.io/releases?per_page=100')
+  .then(r => r.json())
+  .then(list => {
+    const apk = list.filter(r => !r.draft && /^apk\d+$/.test(r.tag_name) && r.assets.some(a => a.name === 'diva-cafe.apk'))
+      .sort((a, b) => b.tag_name.slice(3) - a.tag_name.slice(3))[0];
+    if (apk) document.getElementById('dl').href = apk.assets.find(a => a.name === 'diva-cafe.apk').browser_download_url;
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>
